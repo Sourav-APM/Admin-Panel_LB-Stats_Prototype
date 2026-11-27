@@ -1,0 +1,3217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LB Stats - Lendbox Admin Portal</title>
+<style>
+  :root {
+    --bg-canvas: #f4f6f9;
+    --bg-white: #ffffff;
+    --border-light: #e5e7eb;
+    --border-med: #d1d5db;
+    --text-primary: #1f2937;
+    --text-secondary: #4b5563;
+    --text-muted: #6b7280;
+    --brand-logo: #4a6b9a;
+    --nav-active-bg: #e6f4f1;
+    --nav-active-text: #0f766e;
+    --btn-green: #22a559;
+    --btn-green-hover: #1b8a49;
+    --btn-green-light: #eaf8f0;
+    --amber-bg: #fffbeb;
+    --amber-border: #fde68a;
+    --amber-text: #b45309;
+    --red-bg: #fef2f2;
+    --red-border: #fecaca;
+    --red-text: #b91c1c;
+    --blue-bg: #eff6ff;
+    --blue-border: #bfdbfe;
+    --blue-text: #1d4ed8;
+    --purple-bg: #f5f3ff;
+    --purple-border: #ddd6fe;
+    --purple-text: #6d28d9;
+    --teal-bg: #f0fdfa;
+    --teal-border: #99f6e4;
+    --teal-text: #0f766e;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+    --shadow-drawer: -4px 0 24px rgba(15, 23, 42, 0.12);
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 8px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 13px;
+    color: var(--text-primary);
+    background-color: var(--bg-canvas);
+    line-height: 1.45;
+    overflow-x: hidden;
+  }
+
+  /* Top Header Bar */
+  .topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 48px;
+    background: var(--bg-white);
+    border-bottom: 1px solid var(--border-light);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px 0 16px;
+    z-index: 100;
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .brand-logo {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--brand-logo);
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    user-select: none;
+  }
+
+  .brand-logo span {
+    font-weight: 400;
+    color: #7c94b8;
+  }
+
+  .menu-toggle {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 4px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+  }
+
+  .menu-toggle:hover {
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .btn-outline-green {
+    background: var(--btn-green-light);
+    color: var(--btn-green);
+    border: 1px solid #b7e4c7;
+    padding: 5px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s;
+  }
+
+  .btn-outline-green:hover {
+    background: #d8f3dc;
+  }
+
+  .user-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: var(--radius-sm);
+  }
+
+  .user-pill:hover {
+    background: var(--bg-canvas);
+  }
+
+  .avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #22a559;
+    color: #fff;
+    font-weight: 600;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Layout Shell */
+  .shell {
+    display: flex;
+    margin-top: 48px;
+    min-height: calc(100vh - 48px);
+  }
+
+  /* Left Sidebar */
+  .sidebar {
+    width: 215px;
+    flex-shrink: 0;
+    background: var(--bg-white);
+    border-right: 1px solid var(--border-light);
+    padding: 10px 8px;
+    position: fixed;
+    top: 48px;
+    bottom: 0;
+    left: 0;
+    overflow-y: auto;
+    z-index: 90;
+    transition: transform 0.2s ease;
+  }
+
+  .sidebar.collapsed {
+    transform: translateX(-215px);
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 10px;
+    margin-bottom: 2px;
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    font-size: 12.5px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.12s, color 0.12s;
+  }
+
+  .nav-item-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .nav-item svg {
+    width: 15px;
+    height: 15px;
+    stroke: currentColor;
+    flex-shrink: 0;
+    opacity: 0.78;
+  }
+
+  .nav-item:hover {
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+  }
+
+  .nav-item.active {
+    background: var(--nav-active-bg);
+    color: var(--nav-active-text);
+    font-weight: 600;
+  }
+
+  .nav-item.active svg {
+    opacity: 1;
+  }
+
+  /* Main Content Area */
+  .main {
+    flex: 1;
+    margin-left: 215px;
+    padding: 20px 24px 48px 24px;
+    transition: margin-left 0.2s ease;
+    max-width: 100%;
+  }
+
+  .main.expanded {
+    margin-left: 0;
+  }
+
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .page-title-block h1 {
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .page-subtitle {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .btn-primary {
+    background: var(--btn-green);
+    color: #ffffff;
+    border: none;
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s;
+  }
+
+  .btn-primary:hover {
+    background: var(--btn-green-hover);
+  }
+
+  .btn-primary:disabled {
+    background: #9ca3af;
+    cursor: not-allowed;
+  }
+
+  .btn-secondary {
+    background: var(--bg-white);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-med);
+    padding: 7px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.12s;
+  }
+
+  .btn-secondary:hover {
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+  }
+
+  /* Summary KPI Strip */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .kpi-card {
+    background: var(--bg-white);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .kpi-card.clickable {
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+
+  .kpi-card.clickable:hover {
+    border-color: var(--amber-border);
+    background: #fffdf7;
+  }
+
+  .kpi-label {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .kpi-val {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text-primary);
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .kpi-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .kpi-val.warn {
+    color: var(--amber-text);
+  }
+
+  /* Main Container Card */
+  .card {
+    background: var(--bg-white);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+
+  /* Tabs inside Card */
+  .card-tabs {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border-light);
+    padding: 0 16px;
+    background: #fafbfc;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .tab-list {
+    display: flex;
+    gap: 20px;
+  }
+
+  .tab-btn {
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 12px 2px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .tab-btn:hover {
+    color: var(--text-primary);
+  }
+
+  .tab-btn.active {
+    color: var(--btn-green);
+    border-bottom-color: var(--btn-green);
+    font-weight: 600;
+  }
+
+  .tab-count {
+    background: var(--bg-canvas);
+    color: var(--text-secondary);
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 10px;
+    font-weight: 600;
+  }
+
+  .tab-btn.active .tab-count {
+    background: var(--btn-green-light);
+    color: var(--btn-green);
+  }
+
+  /* Filter Toolbar */
+  .toolbar {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-light);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    background: var(--bg-white);
+  }
+
+  .toolbar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .search-box {
+    position: relative;
+    width: 260px;
+  }
+
+  .search-box input {
+    width: 100%;
+    padding: 6px 10px 6px 30px;
+    border: 1px solid var(--border-med);
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+    color: var(--text-primary);
+    outline: none;
+  }
+
+  .search-box input:focus {
+    border-color: var(--btn-green);
+    box-shadow: 0 0 0 2px rgba(34, 165, 89, 0.12);
+  }
+
+  .search-box svg {
+    position: absolute;
+    left: 9px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 14px;
+    height: 14px;
+    color: var(--text-muted);
+  }
+
+  .pill-group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--bg-canvas);
+    padding: 3px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-light);
+  }
+
+  .filter-pill {
+    background: transparent;
+    border: none;
+    padding: 4px 10px;
+    border-radius: 3px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-weight: 500;
+  }
+
+  .filter-pill.active {
+    background: var(--bg-white);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-sm);
+    font-weight: 600;
+  }
+
+  .select-input {
+    padding: 6px 10px;
+    border: 1px solid var(--border-med);
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+    color: var(--text-primary);
+    background: var(--bg-white);
+    outline: none;
+    cursor: pointer;
+  }
+
+  .select-input:focus {
+    border-color: var(--btn-green);
+  }
+
+  /* Group Accordion Sections */
+  .groups-container {
+    padding: 14px 16px 20px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .metric-group {
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: var(--bg-white);
+  }
+
+  .group-header {
+    background: #f9fafb;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    user-select: none;
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .group-header.collapsed {
+    border-bottom: none;
+  }
+
+  .group-header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .chevron {
+    width: 16px;
+    height: 16px;
+    color: var(--text-muted);
+    transition: transform 0.15s ease;
+  }
+
+  .group-header.collapsed .chevron {
+    transform: rotate(-90deg);
+  }
+
+  .group-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .group-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-left: 4px;
+  }
+
+  .group-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Data Table inside Group */
+  .metrics-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+
+  .metrics-table th {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    padding: 9px 14px;
+    background: #fcfcfd;
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .metrics-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #f1f5f9;
+    vertical-align: middle;
+  }
+
+  .metrics-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .metrics-table tbody tr:hover {
+    background: #fafcff;
+  }
+
+  .metric-name-cell {
+    max-width: 240px;
+  }
+
+  .metric-title {
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 13px;
+  }
+
+  .metric-helper {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .value-display {
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--text-primary);
+  }
+
+  .value-breakdown {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .val-line {
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .val-line strong {
+    color: var(--text-primary);
+  }
+
+  /* Badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .badge-perannum {
+    background: var(--blue-bg);
+    color: var(--blue-text);
+    border: 1px solid var(--blue-border);
+  }
+
+  .badge-lendbox {
+    background: var(--teal-bg);
+    color: var(--teal-text);
+    border: 1px solid var(--teal-border);
+  }
+
+  .badge-ifa {
+    background: var(--purple-bg);
+    color: var(--purple-text);
+    border: 1px solid var(--purple-border);
+  }
+
+  .badge-synced {
+    background: var(--btn-green-light);
+    color: var(--btn-green);
+    border: 1px solid #b7e4c7;
+  }
+
+  .badge-conflict {
+    background: var(--amber-bg);
+    color: var(--amber-text);
+    border: 1px solid var(--amber-border);
+  }
+
+  .badge-auto {
+    background: #f3f4f6;
+    color: #374151;
+    border: 1px solid #d1d5db;
+  }
+
+  .platforms-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .placement-link-btn {
+    background: #f8fafc;
+    border: 1px solid var(--border-med);
+    color: var(--text-secondary);
+    padding: 3px 8px;
+    border-radius: var(--radius-sm);
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .placement-link-btn:hover {
+    border-color: var(--btn-green);
+    color: var(--btn-green);
+    background: var(--btn-green-light);
+  }
+
+  .btn-update-sm {
+    background: var(--btn-green);
+    color: #ffffff;
+    border: none;
+    padding: 5px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .btn-update-sm:hover {
+    background: var(--btn-green-hover);
+  }
+
+  .btn-view-sm {
+    background: var(--bg-white);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-med);
+    padding: 5px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .btn-view-sm:hover {
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+  }
+
+  /* Slide-Over Impact & Edit Drawer */
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.35);
+    z-index: 200;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .drawer-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 600px;
+    max-width: 96vw;
+    height: 100vh;
+    background: var(--bg-white);
+    box-shadow: var(--shadow-drawer);
+    z-index: 210;
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.22s ease;
+  }
+
+  .drawer.open {
+    transform: translateX(0);
+  }
+
+  .drawer-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border-light);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    background: #fafbfc;
+  }
+
+  .drawer-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .drawer-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 3px;
+  }
+
+  .close-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 4px;
+    border-radius: var(--radius-sm);
+    font-size: 18px;
+    line-height: 1;
+  }
+
+  .close-btn:hover {
+    background: var(--border-light);
+    color: var(--text-primary);
+  }
+
+  .drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .drawer-footer {
+    padding: 14px 20px;
+    border-top: 1px solid var(--border-light);
+    background: #fafbfc;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .section-box {
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-md);
+    padding: 14px;
+    background: var(--bg-white);
+  }
+
+  .section-box-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* Smart Input Groups */
+  .input-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .input-group {
+    display: flex;
+    align-items: stretch;
+    border: 1px solid var(--border-med);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: var(--bg-white);
+    flex: 1;
+    min-width: 140px;
+  }
+
+  .input-group:focus-within {
+    border-color: var(--btn-green);
+    box-shadow: 0 0 0 2px rgba(34, 165, 89, 0.12);
+  }
+
+  .input-addon {
+    background: #f3f4f6;
+    color: var(--text-secondary);
+    padding: 7px 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    border-right: 1px solid var(--border-light);
+  }
+
+  .input-addon.suffix {
+    border-right: none;
+    border-left: 1px solid var(--border-light);
+  }
+
+  .input-group input {
+    border: none;
+    outline: none;
+    padding: 7px 10px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+    width: 100%;
+  }
+
+  .format-hint {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+
+  .error-text {
+    font-size: 11.5px;
+    color: var(--red-text);
+    margin-top: 5px;
+    font-weight: 500;
+  }
+
+  /* Platform Selection & Override Controls */
+  .sync-mode-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border-light);
+  }
+
+  .checkbox-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  .platform-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border: 1px solid var(--border-med);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 500;
+    user-select: none;
+  }
+
+  .platform-check.checked {
+    border-color: var(--btn-green);
+    background: var(--btn-green-light);
+    color: #14532d;
+  }
+
+  .platform-check input {
+    accent-color: var(--btn-green);
+    cursor: pointer;
+  }
+
+  .override-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .override-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 10px;
+    background: #f9fafb;
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-sm);
+  }
+
+  /* Live Preview Placement Cards */
+  .placement-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .placement-card {
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-sm);
+    padding: 11px 12px;
+    background: #fcfcfd;
+    transition: opacity 0.15s;
+  }
+
+  .placement-card.skipped {
+    opacity: 0.5;
+    background: #f9fafb;
+  }
+
+  .placement-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .placement-loc {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .live-jump-link {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--blue-text);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    border: 1px solid var(--blue-border);
+    background: var(--blue-bg);
+    white-space: nowrap;
+  }
+
+  .live-jump-link:hover {
+    background: #dbeafe;
+  }
+
+  .copy-preview {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    background: var(--bg-white);
+    border: 1px solid #eef2f6;
+    border-radius: 4px;
+    padding: 8px 10px;
+    line-height: 1.5;
+  }
+
+  .old-val {
+    text-decoration: line-through;
+    color: var(--red-text);
+    background: var(--red-bg);
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-size: 12px;
+    margin-right: 4px;
+  }
+
+  .new-val {
+    font-weight: 700;
+    color: #15803d;
+    background: #dcfce7;
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+
+  .unchanged-val {
+    font-weight: 600;
+    color: var(--text-primary);
+    background: #f3f4f6;
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+
+  .verify-bar {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border-light);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .verify-check-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+
+  .verify-check-label input {
+    accent-color: var(--btn-green);
+  }
+
+  /* Banners */
+  .banner-info {
+    background: var(--blue-bg);
+    border: 1px solid var(--blue-border);
+    color: #1e40af;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+  }
+
+  .banner-warn {
+    background: var(--amber-bg);
+    border: 1px solid var(--amber-border);
+    color: var(--amber-text);
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+  }
+
+  .banner-success {
+    background: var(--btn-green-light);
+    border: 1px solid #86efac;
+    color: #166534;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+  }
+
+  /* Reason Chips & Textarea */
+  .reason-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .reason-chip {
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-med);
+    color: var(--text-secondary);
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 11.5px;
+    cursor: pointer;
+  }
+
+  .reason-chip:hover {
+    border-color: var(--btn-green);
+    color: var(--btn-green);
+  }
+
+  .textarea-input {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border-med);
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 12.5px;
+    resize: vertical;
+    min-height: 62px;
+    outline: none;
+  }
+
+  .textarea-input:focus {
+    border-color: var(--btn-green);
+  }
+
+  /* Audit Log Table */
+  .audit-table-wrap {
+    padding: 16px;
+    overflow-x: auto;
+  }
+
+  .btn-revert {
+    background: var(--bg-white);
+    border: 1px solid var(--amber-border);
+    color: var(--amber-text);
+    padding: 4px 9px;
+    border-radius: var(--radius-sm);
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .btn-revert:hover {
+    background: var(--amber-bg);
+  }
+
+  /* Modal for Add New Metric */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.4);
+    z-index: 250;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal {
+    background: var(--bg-white);
+    width: 500px;
+    max-width: 100%;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+  }
+
+  .modal-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border-light);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #fafbfc;
+  }
+
+  .modal-body {
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 75vh;
+    overflow-y: auto;
+  }
+
+  .form-field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+  }
+
+  .form-field input[type="text"],
+  .form-field select {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid var(--border-med);
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+    outline: none;
+  }
+
+  .form-field input:focus,
+  .form-field select:focus {
+    border-color: var(--btn-green);
+  }
+
+  .modal-footer {
+    padding: 12px 18px;
+    border-top: 1px solid var(--border-light);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    background: #fafbfc;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 24px;
+    background: #1f2937;
+    color: #ffffff;
+    padding: 10px 16px;
+    border-radius: var(--radius-md);
+    font-size: 12.5px;
+    box-shadow: var(--shadow-md);
+    z-index: 300;
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .toast.success {
+    background: #15803d;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 36px 20px;
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 960px) {
+    .kpi-strip {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .sidebar {
+      transform: translateX(-215px);
+    }
+    .sidebar.mobile-open {
+      transform: translateX(0);
+    }
+    .main {
+      margin-left: 0;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand-logo">lend<span>box</span></div>
+      <button class="menu-toggle" id="sidebarToggle" title="Toggle sidebar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="topbar-right">
+      <button class="btn-outline-green" id="exportCsvBtn">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download CSV
+      </button>
+      <div class="user-pill" onclick="showToast('Logged in as rishabh.jain@lendbox.in (Super Admin)')">
+        <div class="avatar">R</div>
+        <span>rishabh.jain@lendbox.in</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Shell -->
+  <div class="shell">
+    <!-- Left Sidebar (Matches Admin Portal Design System) -->
+    <aside class="sidebar" id="sidebar">
+      <div class="nav-item" onclick="navNotice('Dashboard')"><div class="nav-item-left"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard</div></div>
+      <div class="nav-item" onclick="navNotice('Lenders')"><div class="nav-item-left"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Lenders</div></div>
+      <div class="nav-item" onclick="navNotice('Escrow Balance')"><div class="nav-item-left"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>Escrow Balance</div></div>
+      <div class="nav-item" onclick="navNotice('IFA')"><div class="nav-item-left"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>IFA</div></div>
+      <div class="nav-item" onclick="navNotice('Lenders Transaction')"><div class="nav-item-left"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>Lenders Transaction</div></div>
+      <div class="nav-item" onclick="navNotice('Investment Requests')"><div class="nav-item-left"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Investment Requests</div></div>
+      <div class="nav-item" onclick="navNotice('Borrowers')"><div class="nav-item-left"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a7.5 7.5 0 0 1 13 0"/></svg>Borrowers</div></div>
+      <div class="nav-item" onclick="navNotice('Borrowers Transaction')"><div class="nav-item-left"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Borrowers Transaction</div></div>
+      <div class="nav-item" onclick="navNotice('Loan Portfolio')"><div class="nav-item-left"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>Loan Portfolio</div></div>
+      <div class="nav-item" onclick="navNotice('Lenders Pool')"><div class="nav-item-left"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 3"/></svg>Lenders Pool</div></div>
+      <div class="nav-item" onclick="navNotice('Manual Pool')"><div class="nav-item-left"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/></svg>Manual Pool</div></div>
+      <div class="nav-item" onclick="navNotice('Borrowers Pool')"><div class="nav-item-left"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>Borrowers Pool</div></div>
+      <div class="nav-item" onclick="navNotice('Repayment Management')"><div class="nav-item-left"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg>Repayment Management</div></div>
+      <div class="nav-item" onclick="navNotice('Payout Management')"><div class="nav-item-left"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/></svg>Payout Management</div></div>
+      <div class="nav-item" onclick="navNotice('Portfolio Data')"><div class="nav-item-left"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>Portfolio Data</div></div>
+      <div class="nav-item" onclick="navNotice('Mandate Management')"><div class="nav-item-left"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Mandate Management</div></div>
+      <div class="nav-item" onclick="navNotice('Analytics')"><div class="nav-item-left"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Analytics</div></div>
+      <div class="nav-item" onclick="navNotice('App Content')">
+        <div class="nav-item-left"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>App Content</div>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="nav-item active">
+        <div class="nav-item-left"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>LB Stats</div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main" id="mainArea">
+      <div class="page-header">
+        <div class="page-title-block">
+          <h1>LB Stats</h1>
+          <div class="page-subtitle">Manage all public and partner numbers for PerAnnum, Lendbox, and IFA Dashboard from one place.</div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-secondary" id="toggleAllGroupsBtn">Collapse All</button>
+          <button class="btn-primary" id="openAddModalBtn">+ Add New Stats</button>
+        </div>
+      </div>
+
+      <!-- KPI Overview Strip -->
+      <div class="kpi-strip">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Managed Metrics</div>
+          <div class="kpi-val" id="kpiTotalMetrics">0</div>
+          <div class="kpi-sub">Organized across 6 logical groups</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Live UI Placements</div>
+          <div class="kpi-val" id="kpiTotalPlacements">0</div>
+          <div class="kpi-sub">PerAnnum, Lendbox & IFA Dashboard</div>
+        </div>
+        <div class="kpi-card clickable" id="kpiConflictCard" title="Click to filter conflicting or overridden metrics">
+          <div class="kpi-label">Platform Overrides / Mismatches</div>
+          <div class="kpi-val warn" id="kpiConflicts">0</div>
+          <div class="kpi-sub">Click to review & standardize</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Last Live Update</div>
+          <div class="kpi-val" id="kpiLastUpdate" style="font-size:15px; padding-top:4px;">27 Nov 2026, 5:15 PM</div>
+          <div class="kpi-sub" id="kpiLastBy">By rishabh.jain@lendbox.in</div>
+        </div>
+      </div>
+
+      <!-- Main Card -->
+      <div class="card">
+        <div class="card-tabs">
+          <div class="tab-list">
+            <button class="tab-btn active" data-tab="metrics">
+              Metrics Control Center <span class="tab-count" id="tabMetricCount">0</span>
+            </button>
+            <button class="tab-btn" data-tab="audit">
+              Audit Log & Rollback <span class="tab-count" id="tabAuditCount">0</span>
+            </button>
+          </div>
+          <div style="font-size:11.5px; color:var(--text-muted); display:flex; align-items:center; gap:6px;">
+            <span style="width:7px; height:7px; border-radius:50%; background:#22a559; display:inline-block;"></span>
+            API Connected: /api/v2/platform-stats
+          </div>
+        </div>
+
+        <!-- Tab 1: Metrics Control Center -->
+        <div id="tabMetricsView">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="searchInput" placeholder="Search metric, page, or displayed text...">
+              </div>
+              <div class="pill-group" id="platformPills">
+                <button class="filter-pill active" data-platform="all">All Platforms</button>
+                <button class="filter-pill" data-platform="PerAnnum">PerAnnum</button>
+                <button class="filter-pill" data-platform="Lendbox">Lendbox</button>
+                <button class="filter-pill" data-platform="IFA Dashboard">IFA Dashboard</button>
+              </div>
+            </div>
+            <div>
+              <select class="select-input" id="statusFilter">
+                <option value="all">Status: All</option>
+                <option value="synced">Synced</option>
+                <option value="conflict">Override / Mismatch</option>
+                <option value="auto">Auto-Synced (DB)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="groups-container" id="groupsContainer"></div>
+        </div>
+
+        <!-- Tab 2: Audit Log & Rollback -->
+        <div id="tabAuditView" style="display:none;">
+          <div class="audit-table-wrap">
+            <table class="metrics-table">
+              <thead>
+                <tr>
+                  <th>Date & Time</th>
+                  <th>Metric</th>
+                  <th>Platforms Updated</th>
+                  <th>Change (Old -> New)</th>
+                  <th>Reason</th>
+                  <th>Updated By</th>
+                  <th style="text-align:right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="auditTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Slide-Over Impact & Edit Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="editDrawer">
+    <div class="drawer-header">
+      <div>
+        <div class="drawer-title" id="drawerTitle">Edit Metric</div>
+        <div class="drawer-sub" id="drawerSubtitle">Group name</div>
+      </div>
+      <button class="close-btn" id="closeDrawerBtn" title="Close">&times;</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+    <div class="drawer-footer" id="drawerFooter"></div>
+  </aside>
+
+  <!-- Add New Stats Modal -->
+  <div class="modal-backdrop" id="addModalBackdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <div style="font-size:15px; font-weight:600;">Add New Platform Metric</div>
+        <button class="close-btn" id="closeAddModalBtn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-field">
+          <label>Metric Group</label>
+          <select id="newMetricGroup"></select>
+        </div>
+        <div class="form-field">
+          <label>Metric Name</label>
+          <input type="text" id="newMetricName" placeholder="e.g., Average Processing Time">
+        </div>
+        <div class="form-field">
+          <label>Short Helper Description</label>
+          <input type="text" id="newMetricDesc" placeholder="e.g., Time taken to deploy lender funds">
+        </div>
+        <div class="input-row">
+          <div class="form-field" style="flex:1;">
+            <label>Input Type</label>
+            <select id="newMetricType">
+              <option value="percent">Percentage (%)</option>
+              <option value="currency">Currency (INR ₹)</option>
+              <option value="integer">Number (Integer)</option>
+              <option value="decimal">Number (Decimal)</option>
+              <option value="range_percent">Range Percentage (Min-Max%)</option>
+              <option value="text">Text Label</option>
+            </select>
+          </div>
+          <div class="form-field" style="flex:1;">
+            <label>Initial Value</label>
+            <input type="text" id="newMetricVal" placeholder="e.g., 14.5">
+          </div>
+        </div>
+        <div class="form-field">
+          <label>Target Platforms</label>
+          <div class="checkbox-row" id="newMetricPlatforms">
+            <label class="platform-check checked"><input type="checkbox" value="PerAnnum" checked> PerAnnum</label>
+            <label class="platform-check"><input type="checkbox" value="Lendbox"> Lendbox</label>
+            <label class="platform-check"><input type="checkbox" value="IFA Dashboard"> IFA Dashboard</label>
+          </div>
+        </div>
+        <div class="form-field">
+          <label>Page / Placement Location</label>
+          <input type="text" id="newMetricLocation" placeholder="e.g., Homepage -> Hero Banner">
+        </div>
+        <div class="form-field">
+          <label>Sentence Template (Use {val} where number appears)</label>
+          <input type="text" id="newMetricTemplate" placeholder="e.g., Earn up to {val} returns every year.">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="cancelAddModalBtn">Cancel</button>
+        <button class="btn-primary" id="saveNewMetricBtn">Create Metric</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+<script>
+// ---------------------------------------------------------
+// DATA MODEL: 100% COVERAGE OF ALL 32 METRICS FROM CSV AUDIT
+// ---------------------------------------------------------
+const GROUPS = [
+  { id: 'scale', name: '1. Platform Scale & Trust', desc: 'Company traction, user counts, ratings, and credibility numbers' },
+  { id: 'p2p_returns', name: '2. P2P Lending Returns & Performance', desc: 'Historical returns, XIRR claims, and partner yield figures' },
+  { id: 'p2p_terms', name: '3. P2P Lending Product Terms & Limits', desc: 'Minimum ticket sizes, tenures, and borrower screening claims' },
+  { id: 'estates', name: '4. Estates (Fractional Real Estate)', desc: 'Real estate return claims, ticket size, exit timeline, and listings' },
+  { id: 'other_assets', name: '5. Other Asset Classes & Platform Claims', desc: 'NCDs, FDs, Pre-IPO shares, and overall platform return ranges' },
+  { id: 'regulatory', name: '6. Regulatory & Compliance Limits', desc: 'RBI lender exposure limits shown in disclaimers' }
+];
+
+// Helper to format numbers cleanly in Indian system
+function formatIndianNumber(numStr) {
+  const clean = String(numStr).replace(/,/g, '').trim();
+  if (clean === '' || isNaN(Number(clean))) return numStr;
+  const parts = clean.split('.');
+  const intPart = parts[0];
+  const decPart = parts.length > 1 ? '.' + parts[1] : '';
+  const lastThree = intPart.slice(-3);
+  const rest = intPart.slice(0, -3);
+  const formatted = rest !== '' ? rest.replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + lastThree : lastThree;
+  return formatted + decPart;
+}
+
+function formatDisplayValue(metric, rawVal) {
+  if (rawVal === undefined || rawVal === null) return '-';
+  switch (metric.inputType) {
+    case 'currency':
+      return '₹' + formatIndianNumber(rawVal);
+    case 'currency_lakhs':
+      return '₹' + rawVal + ' lakhs';
+    case 'percent':
+      return rawVal + '%';
+    case 'percent_plus':
+      return rawVal + '%+';
+    case 'percent_growth':
+      return '+' + rawVal + '%';
+    case 'percent_year':
+      return rawVal.val + '% (' + rawVal.year + ')';
+    case 'range_percent':
+      return rawVal.min + '-' + rawVal.max + '%';
+    case 'range_months':
+      return rawVal.min + '-' + rawVal.max + ' months';
+    case 'cr_plus':
+      return formatIndianNumber(rawVal) + ' Cr.+';
+    case 'lakh_plus':
+      return rawVal + 'L+';
+    case 'plus_int':
+      return formatIndianNumber(rawVal) + '+';
+    case 'years_plus':
+      return rawVal + '+ yrs';
+    case 'months':
+      return rawVal + ' months';
+    case 'top_percent':
+      return 'Top ' + rawVal + '%';
+    case 'rating':
+      return rawVal + ' / 5';
+    default:
+      return String(rawVal);
+  }
+}
+
+function formatForSentence(metric, rawVal, customFmt) {
+  if (customFmt === 'lakh_word') return rawVal + ' Lakh +';
+  if (customFmt === 'cr_no_plus') return formatIndianNumber(rawVal) + ' Cr.';
+  if (customFmt === 'rs_prefix') return 'Rs. ' + formatIndianNumber(rawVal);
+  if (customFmt === 'rs_lacs') {
+    const n = Number(String(rawVal).replace(/,/g, ''));
+    if (!isNaN(n) && n >= 100000) return 'Rs. ' + (n / 100000) + 'Lacs';
+    return 'Rs. ' + formatIndianNumber(rawVal);
+  }
+  if (customFmt === 'percent_year_inline') return rawVal.val + '% average returns in ' + rawVal.year;
+  if (customFmt === 'percent_year_avg') return rawVal.val + '% Avg. return delivered ' + rawVal.year;
+  if (customFmt === 'percent_year_full') return rawVal.val + '% Average return delivered ' + rawVal.year;
+  if (customFmt === 'rating_plain') return String(rawVal);
+  return formatDisplayValue(metric, rawVal);
+}
+
+let METRICS = [
+  // GROUP 1: PLATFORM SCALE & TRUST
+  {
+    id: 'm_aum',
+    group: 'scale',
+    name: 'Total Funds Deployed (AUM)',
+    desc: 'Cumulative funds deployed across platform',
+    inputType: 'cr_plus',
+    unitLabel: 'Cr.+',
+    autoSynced: false,
+    platforms: ['PerAnnum', 'Lendbox'],
+    values: { 'PerAnnum': '11898', 'Lendbox': '11898' },
+    lastUpdated: '27 Nov 2026, 5:15 PM',
+    placements: [
+      { platform: 'PerAnnum', page: 'Homepage -> Metrics block', url: 'https://www.perannum.money/#:~:text=Funds%20Deployed', template: '{val} Funds Deployed' },
+      { platform: 'PerAnnum', page: 'Homepage -> Numbers & facts', url: 'https://www.perannum.money/#:~:text=Numbers%20%26%20facts', template: '{val} Funds Deployed' },
+      { platform: 'PerAnnum', page: 'P2P Edge -> Our Offerings Metrics', url: 'https://www.perannum.money/edge#:~:text=Funds%20Deployed', template: '{val} Funds Deployed' },
+      { platform: 'PerAnnum', page: 'Estates -> Hero Metrics', url: 'https://www.perannum.money/estates#:~:text=Funds%20Deployed', template: '{val} Funds Deployed', customFmt: 'cr_no_plus' },
+      { platform: 'Lendbox', page: 'Homepage -> Time Tested Stats', url: 'https://www.lendbox.in/#:~:text=Funds%20Deployed', template: '{val} Funds Deployed', customFmt: 'cr_no_plus' },
+      { platform: 'Lendbox', page: 'Lending Page -> Stats Bar', url: 'https://www.lendbox.in/lenders#:~:text=Funds%20deployed', template: '{val} Funds deployed', customFmt: 'cr_no_plus' }
+    ]
+  },
+  {
+    id: 'm_active_users',
+    group: 'scale',
+    name: 'Active Users / Lenders',
+    desc: 'Shown as Active users on PerAnnum and Happy lenders on Lendbox',
+    inputType: 'lakh_plus',
+    unitLabel: 'Lakhs +',
+    autoSynced: false,
+    platforms: ['PerAnnum', 'Lendbox'],
+    values: { 'PerAnnum': '5.40', 'Lendbox': '5.40' },
+    lastUpdated: '27 Nov 2026, 5:15 PM',
+    placements: [
+      { platform: 'PerAnnum', page: 'Homepage -> Metrics block', url: 'https://www.perannum.money/#:~:text=Active%20users', template: '{val} Active users' },
+      { platform: 'PerAnnum', page: 'Homepage -> Numbers & facts', url: 'https://www.perannum.money/#:~:text=Numbers%20%26%20facts', template: '{val} Active users' },
+      { platform: 'PerAnnum', page: 'P2P Edge -> Our Offerings Metrics', url: 'https://www.perannum.money/edge#:~:text=Active%20Lenders', template: '{val} Active Lenders' },
+      { platform: 'PerAnnum', page: 'Estates -> Hero Metrics', url: 'https://www.perannum.money/estates#:~:text=Active%20users', template: '{val} Active users' },
+      { platform: 'Lendbox', page: 'Homepage -> Time Tested Stats', url: 'https://www.lendbox.in/#:~:text=Happy%20lenders', template: '{val} Happy lenders', customFmt: 'lakh_word' },
+      { platform: 'Lendbox', page: 'Lending Page -> Stats Bar', url: 'https://www.lendbox.in/lenders#:~:text=Happy%20lenders', template: '{val} Happy lenders', customFmt: 'lakh_word' }
+    ]
+  },
+  {
+    id: 'm_user_growth',
+    group: 'scale',
+    name: 'Active User Growth Rate',
+    desc: 'Growth indicator next to Active users on PerAnnum',
+    inputType: 'percent_growth',
+    unitLabel: '%',
+    autoSynced: false,
+    platforms: ['PerAnnum'],
+    values: { 'PerAnnum': '26.4' },
+    lastUpdated: '18 Nov 2026, 11:20 AM',
+    placements: [
+      { platform: 'PerAnnum', page: 'Homepage -> Metrics block', url: 'https://www.perannum.money/#:~:text=26.4%25', template: '{val} Active users growth' }
+    ]
+  },
+  {
+    id: 'm_investor_scale',
+    group: 'scale',
+    name: 'Investor Scale Label',
+    desc: 'Scale word used in PerAnnum hero description',
+    inputType: 'text',
+    unitLabel: 'Text',
+    autoSynced: false,
+    platforms: ['PerAnnum'],
+    values: { 'PerAnnum': 'Lakhs' },
+    lastUpdated: '05 Nov 2026, 3:10 PM',
+    placements: [
+      { platform: 'PerAnnum', page: 'Homepage -> Hero description', url: 'https://www.perannum.money/#:~:text=of%20investors%20across%20India', template: '{val} of investors across India trust Per Annum for income-generating assets.' }
+    ]
+  },
+  {
+    id: 'm_app_rating',
+    group: 'scale',
+    name: 'App Store / Play Store Rating',
+    desc: 'Star rating displayed in homepage trust badge',
+    inputType: 'rating',
+    unitLabel: 'out of 5',
+    autoSynced: false,
+    platforms: ['PerAnnum'],
+    values: { 'PerAnnum': '4.8' },
+    lastUpdated: '10 Nov 2026, 4:00 PM',
+    placements: [
+      { platform: 'PerAnnum', page: 'Homepage -> Trust / reviews block', url: 'https://www.perannum.money/#:~:text=4.8', template: 'Trust rating: {val}', customFmt: 'rating_plain' }
+    ]
+  },
+  {
+    id: 'm_review_count',
+    group: 'scale',
+    name: 'Total Review Count',
+    desc: 'Verified reviews count below app rating',
+    inputType: 'plus_int',
+    unitLabel: '+ reviews',
+    autoSynced: false,
+    platforms: ['PerAnnum'],
+    values: { 'PerAnnum': '976' },
+    lastUpdated: '10 Nov 2026, 4:00 PM',
+    placements: [
+      { platform: 'PerAnnum', page: 'Homepage -> Trust / reviews block', url: 'https://www.perannum.money/#:~:text=976%2B%20reviews', template: '{val} reviews' }
+    ]
+  },
+  {
+    id: 'm_recommend_rate',
+    group: 'scale',
+    name: 'Customer Recommendation Rate',
+    desc: 'Percentage of customers recommending Per Annum',
+    inputType: 'percent',
+    unitLabel: '%',
+    autoSynced: false,
+    platforms: ['PerAnnum'],
+    values: { 'PerAnnum': '93' },
+    lastUpdated: '01 Nov 2026, 12:30 PM',
+    placements: [
+      { platform: 'PerAnnum', page: 'Homepage -> Numbers & facts', url: 'https://www.perannum.money/#:~:text=recommend%20Per%20Annum', template: '{val} of our customers recommend Per Annum for their investment journey.' }
+    ]
+  },
+  {
+    id: 'm_p2p_exp',
+    group: 'scale',
+    name: 'P2P Industry Experience',
+    desc: 'Years of experience in P2P lending',
+    inputType: 'years_plus',
+    unitLabel: '+ yrs',
+    autoSynced: false,
+    platforms: ['PerAnnum'],
+    values: { 'PerAnnum': '10' },
+    lastUpdated: '01 Jan 2026, 10:00 AM',
+    placements: [
+      { platform: 'PerAnnum', page: 'P2P Edge -> Our Offerings Metrics', url: 'https://www.perannum.money/edge#:~:text=Experience%20in%20P2P', template: '{val} Experience in P2P' }
+    ]
+  },
+
+  // GROUP 2: P2P LENDING RETURNS & PERFORMANCE
+  {
+    id: 'm_avg_ret_pa',
+    group: 'p2p_returns',
+    name: 'Average Annual Return Delivered (PerAnnum)',
+    desc: 'Historical average annual return with reporting year',
+    inputType: 'percent_year',
+    unitLabel: '% + Year',
+    autoSynced: false,
+    platforms: ['PerAnnum'],
+    values: { 'PerAnnum': { val: '14.37', year: '2025' } },
+    lastUpdated: '15 Nov 2026, 2:40 PM',
+    placements: [
+      { platform: 'PerAnnum', page: 'Homepage -> Hero Banner', url: 'https://www.perannum.money/#:~:text=average%20returns', template: '{val}', customFmt: 'percent_year_inline' },
+      { platform: 'PerAnnum', page: 'Homepage -> Numbers & facts', url: 'https://www.perannum.money/#:~:text=Avg.%20return%20delivered', template: '{val}', customFmt: 'percent_year_avg' },
+      { platform: 'PerAnnum', page: 'P2P Edge -> Our Offerings Metrics', url: 'https://www.perannum.money/edge#:~:text=Average%20return%20delivered', template: '{val}', customFmt: 'percent_year_full' }
+    ]
+  },
+  {
+    id: 'm_avg_ret_lb',
+    group: 'p2p_returns',
+    name: 'Average Risk-Adjusted Return (Lendbox)',
+    desc: 'Displayed across Lendbox public pages (note: differs from PerAnnum 14.37%)',
+    inputType: 'percent',
+    unitLabel: '%',
+    autoSynced: false,
+    platforms: ['Lendbox'],
+    values: { 'Lendbox': '14.32' },
+    lastUpdated: '12 Nov 2026, 6:05 PM',
+    placements: [
+      { platform: 'Lendbox', page: 'Homepage -> Time Tested Stats', url: 'https://www.lendbox.in/#:~:text=Average%20risk-adjusted%20returns', template: '{val} Average risk-adjusted returns' },
+      { platform: 'Lendbox', page: 'Lending Page -> Stats Bar', url: 'https://www.lendbox.in/lenders#:~:text=Average%20risk-adjusted%20returns', template: '{val} Average risk-adjusted returns' }
+    ]
+  },
+  {
+    id: 'm_p2p_max_ret',
+    group: 'p2p_returns',
+    name: 'P2P Max Advertised Return (Retail)',
+    desc: 'Currently conflicting across PerAnnum (20%) and Lendbox (14% / 15.4%)',
+    inputType: 'percent',
+    unitLabel: '%',
+    autoSynced: false,
+    platforms: ['PerAnnum', 'Lendbox'],
+    values: { 'PerAnnum': '20', 'Lendbox': '14' },
+    lastUpdated: '09 Nov 2026, 1:15 PM',
+    placements: [
+      { platform: 'PerAnnum', page: 'Homepage -> Asset classes -> P2P Edge card', url: 'https://www.perannum.money/#:~:text=Earn%20up%20to', template: 'Earn up to {val} returns by lending your money to India\'s top 2% borrowers.' },
+      { platform: 'PerAnnum', page: 'P2P Edge -> Growth Plan card', url: 'https://www.perannum.money/edge#:~:text=Estimated%20XIRR', template: 'Estimated XIRR: Up to {val}' },
+      { platform: 'Lendbox', page: 'Homepage -> Hero Section', url: 'https://www.lendbox.in/#:~:text=Earn%20up%20to', template: 'Earn up to {val} p.a. with Lendbox' }
+    ]
+  },
+  {
+    id: 'm_lb_lending_roi',
+    group: 'p2p_returns',
+    name: 'Lendbox Lending Page Max ROI',
+    desc: 'Separate ROI figure shown on Lendbox Lenders page',
+    inputType: 'percent',
+    unitLabel: '% ROI',
+    autoSynced: false,
+    platforms: ['Lendbox'],
+    values: { 'Lendbox': '15.4' },
+    lastUpdated: '09 Nov 2026, 1:15 PM',
+    placements: [
+      { platform: 'Lendbox', page: 'Lending Page -> Why you should lend', url: 'https://www.lendbox.in/lenders#:~:text=in%20ROI', template: 'Lend across multiple products and earn up to {val} in ROI.' }
+    ]
+  },
+  {
+    id: 'm_p2p_ifa_ret',
+    group: 'p2p_returns',
+    name: 'P2P Edge Return Range (IFA Dashboard)',
+    desc: 'Return range shown to wealth partners on IFA Dashboard',
+    inputType: 'range_percent',
+    unitLabel: 'Min - Max %',
+    autoSynced: false,
+    platforms: ['IFA Dashboard'],
+    values: { 'IFA Dashboard': { min: '12', max: '14' } },
+    lastUpdated: '20 Nov 2026, 4:30 PM',
+    placements: [
+      { platform: 'IFA Dashboard', page: 'Home -> Explore opportunities -> P2P EDGE card', url: 'https://ifa.lendbox.in/home#p2p-edge', template: 'Returns {val}' }
+    ]
+  },
+  {
+    id: 'm_partner_conv_ret',
+    group: 'p2p_returns',
+    name: 'Conventional P2P Return (Partner Page)',
+    desc: 'Advertised return for conventional P2P on Lendbox Partner page',
+    inputType: 'percent',
+    unitLabel: '% p.a.',
+    autoSynced: false,
+    platforms: ['Lendbox'],
+    values: { 'Lendbox': '20' },
+    lastUpdated: '02 Nov 2026, 3:00 PM',
+    placements: [
+      { platform: 'Lendbox', page: 'Partner Page -> Wealthy Solutions', url: 'https://www.lendbox.in/partner#:~:text=Conventional%20P2P%20Lending', template: 'Conventional P2P Lending: Returns - Upto {val} p.a.' }
+    ]
+  },
+  {
+    id: 'm_partner_alt_ret',
+    group: 'p2p_returns',
+    name: 'Alternative P2P Return (Partner Page)',
+    desc: 'Advertised return for alternative P2P on Lendbox Partner page',
+    inputType: 'percent',
+    unitLabel: '% p.a.',
+    autoSynced: false,
+    platforms: ['Lendbox'],
+    values: { 'Lendbox': '16' },
+    lastUpdated: '02 Nov 2026, 3:00 PM',
+    placements: [
+      { platform: 'Lendbox', page: 'Partner Page -> Wealthy Solutions', url: 'https://www.lendbox.in/partner#:~:text=Alternative%20P2P%20Lending', template: 'Alternative P2P Lending: Returns - Upto {val} p.a.' }
+    ]
+  },
+
+  // GROUP 3: P2P LENDING PRODUCT TERMS & LIMITS
+  {
+    id: 'm_p2p_min_inv',
+    group: 'p2p_terms',
+    name: 'P2P Minimum Investment',
+    desc: 'Entry ticket size (currently mismatched: ₹25k, ₹10k, ₹50k)',
+    inputType: 'currency',
+    unitLabel: 'INR (₹)',
+    autoSynced: false,
+    platforms: ['PerAnnum', 'Lendbox', 'IFA Dashboard'],
+    values: { 'PerAnnum': '25000', 'Lendbox': '10000', 'IFA Dashboard': '50000' },
+    lastUpdated: '14 Nov 2026, 5:10 PM',
+    placements: [
+      { platform: 'PerAnnum', page: 'Homepage -> Hero description', url: 'https://www.perannum.money/#:~:text=starting%20at%20just', template: 'Lakhs of investors across India trust Per Annum for income-generating assets, starting at just {val}.' },
+      { platform: 'PerAnnum', page: 'Homepage -> Asset classes -> P2P Edge card', url: 'https://www.perannum.money/#:~:text=Lending%20starts%20at', template: 'Lending starts at {val}.' },
+      { platform: 'PerAnnum', page: 'Homepage -> FAQ -> Minimum investment', url: 'https://www.perannum.money/#:~:text=minimum%20lending%20amount', template: 'The minimum lending amount in P2P lending product is {val}/-.', customFmt: 'rs_prefix' },
+      { platform: 'PerAnnum', page: 'P2P Edge -> Hero section', url: 'https://www.perannum.money/edge#:~:text=starting%20at%20just', template: 'Earn by lending your money to India\'s top 2% borrowers, starting at just {val}.', customFmt: 'rs_prefix' },
+      { platform: 'PerAnnum', page: 'P2P Edge -> Growth Plan card', url: 'https://www.perannum.money/edge#:~:text=Min.%20lending', template: 'Min. lending - {val}.', customFmt: 'rs_prefix' },
+      { platform: 'PerAnnum', page: 'P2P Edge -> Bottom CTA', url: 'https://www.perannum.money/edge#:~:text=Sign%20up%20to%20start%20lending', template: 'Lend to India\'s top 2% borrowers, starting at {val}', customFmt: 'rs_prefix' },
+      { platform: 'Lendbox', page: 'Homepage -> Hero Section', url: 'https://www.lendbox.in/#:~:text=minimum%20lending', template: 'Curated options for every risk appetite, minimum lending {val}.' },
+      { platform: 'Lendbox', page: 'Lending Page -> Hero Section', url: 'https://www.lendbox.in/lenders#:~:text=Lend%20from%20just', template: 'Lend from just {val}' },
+      { platform: 'IFA Dashboard', page: 'Home -> Explore opportunities -> P2P EDGE card', url: 'https://ifa.lendbox.in/home#p2p-edge', template: 'Min. investment {val}' }
+    ]
+  },
+  {
+    id: 'm_p2p_increment',
+    group: 'p2p_terms',
+    name: 'P2P Minimum Increment (Per Borrower)',
+    desc: 'Smallest allocation unit across borrowers on Partner page',
+    inputType: 'currency',
+    unitLabel: 'INR (₹)',
+    autoSynced: false,
+    platforms: ['Lendbox'],
+    values: { 'Lendbox': '500' },
+    lastUpdated: '02 Nov 2026, 3:00 PM',
+    placements: [
+      { platform: 'Lendbox', page: 'Partner Page -> Conventional P2P Lending', url: 'https://www.lendbox.in/partner#:~:text=increments%20as%20low%20as', template: 'Spread money across multiple creditworthy borrowers in increments as low as {val}.' }
+    ]
+  },
+  {
+    id: 'm_p2p_min_tenure',
+    group: 'p2p_terms',
+    name: 'P2P Minimum Tenure',
+    desc: 'Shortest lending lock-in period (2 months on PerAnnum, 3 on Lendbox)',
+    inputType: 'months',
+    unitLabel: 'months',
+    autoSynced: false,
+    platforms: ['PerAnnum', 'Lendbox'],
+    values: { 'PerAnnum': '2', 'Lendbox': '3' },
+    lastUpdated: '06 Nov 2026, 10:45 AM',
+    placements: [
+      { platform: 'PerAnnum', page: 'P2P Edge -> Growth Plan card', url: 'https://www.perannum.money/edge#:~:text=tenure', template: 'COMPOUNDED Returns - Min. {val} tenure' },
+      { platform: 'Lendbox', page: 'Lending Page -> Why you should lend', url: 'https://www.lendbox.in/lenders#:~:text=flexible%20tenure', template: 'Flexible tenure starting from just {val} up to 36 months.' }
+    ]
+  },
+  {
+    id: 'm_p2p_max_tenure',
+    group: 'p2p_terms',
+    name: 'P2P Maximum Tenure',
+    desc: 'Longest lending tenure shown on Lendbox Lenders page',
+    inputType: 'months',
+    unitLabel: 'months',
+    autoSynced: false,
+    platforms: ['Lendbox'],
+    values: { 'Lendbox': '36' },
+    lastUpdated: '06 Nov 2026, 10:45 AM',
+    placements: [
+      { platform: 'Lendbox', page: 'Lending Page -> Why you should lend', url: 'https://www.lendbox.in/lenders#:~:text=36%20months', template: 'Flexible tenure from 3 months up to {val}.' }
+    ]
+  },
+  {
+    id: 'm_borrower_seg',
+    group: 'p2p_terms',
+    name: 'Borrower Selection Segment',
+    desc: 'Creditworthiness percentile claim across retail and IFA',
+    inputType: 'top_percent',
+    unitLabel: 'Top %',
+    autoSynced: false,
+    platforms: ['PerAnnum', 'IFA Dashboard'],
+    values: { 'PerAnnum': '2', 'IFA Dashboard': '2' },
+    lastUpdated: '18 Nov 2026, 12:00 PM',
+    placements: [
+      { platform: 'PerAnnum', page: 'Homepage -> Asset classes -> P2P Edge card', url: 'https://www.perannum.money/#:~:text=top%202%25%20borrowers', template: 'Earn up to 20% returns by lending your money to India\'s {val} borrowers.' },
+      { platform: 'PerAnnum', page: 'P2P Edge -> Hero section', url: 'https://www.perannum.money/edge#:~:text=top%202%25%20borrowers', template: 'Earn by lending your money to India\'s {val} borrowers.' },
+      { platform: 'PerAnnum', page: 'P2P Edge -> Bottom CTA', url: 'https://www.perannum.money/edge#:~:text=Lend%20to%20India', template: 'Lend to India\'s {val} borrowers, starting at Rs. 25,000' },
+      { platform: 'IFA Dashboard', page: 'Home -> Explore opportunities -> P2P EDGE card', url: 'https://ifa.lendbox.in/home#p2p-edge', template: 'Lend your money to India\'s {val} borrowers.' }
+    ]
+  },
+
+  // GROUP 4: ESTATES (FRACTIONAL REAL ESTATE)
+  {
+    id: 'm_estates_min',
+    group: 'estates',
+    name: 'Estates Minimum Investment',
+    desc: 'Minimum ticket size for fractional real estate',
+    inputType: 'currency',
+    unitLabel: 'INR (₹)',
+    autoSynced: false,
+    platforms: ['PerAnnum', 'IFA Dashboard'],
+    values: { 'PerAnnum': '1000000', 'IFA Dashboard': '1000000' },
+    lastUpdated: '11 Nov 2026, 4:20 PM',
+    placements: [
+      { platform: 'PerAnnum', page: 'Homepage -> FAQ -> Minimum investment', url: 'https://www.perannum.money/#:~:text=fractional%20real%20estate', template: 'Minimum investment in fractional real estate is {val}.', customFmt: 'rs_lacs' },
+      { platform: 'PerAnnum', page: 'Estates -> Hero section', url: 'https://www.perannum.money/estates#:~:text=starting%20at%20just', template: 'Thousands of investors trust Per Annum for high-growth real estate opportunities, starting at just {val}.' },
+      { platform: 'IFA Dashboard', page: 'Home -> Explore opportunities -> Estates card', url: 'https://ifa.lendbox.in/home#estates', template: 'Min. investment {val}' }
+    ]
+  },
+  {
+    id: 'm_estates_max_ret',
+    group: 'estates',
+    name: 'Estates Max Annual Return Claim (Hero)',
+    desc: 'Headline return claim on PerAnnum Estates page',
+    inputType: 'percent',
+    unitLabel: '%',
+    autoSynced: false,
+    platforms: ['PerAnnum'],
+    values: { 'PerAnnum': '25' },
+    lastUpdated: '11 Nov 2026, 4:20 PM',
+    placements: [
+      { platform: 'PerAnnum', page: 'Estates -> Hero section', url: 'https://www.perannum.money/estates#:~:text=annual%20returns', template: 'Earn up to {val} annual returns' }
+    ]
+  },
+  {
+    id: 'm_estates_hero_stat',
+    group: 'estates',
+    name: 'Estates Annual Returns Stat Card',
+    desc: 'Hero metrics card on PerAnnum Estates page',
+    inputType: 'percent_plus',
+    unitLabel: '%+',
+    autoSynced: false,
+    platforms: ['PerAnnum'],
+    values: { 'PerAnnum': '20' },
+    lastUpdated: '11 Nov 2026, 4:20 PM',
+    placements: [
+      { platform: 'PerAnnum', page: 'Estates -> Hero Metrics', url: 'https://www.perannum.money/estates#:~:text=Annual%20returns', template: '{val} Annual returns' }
+    ]
+  },
+  {
+    id: 'm_estates_prop_claim',
+    group: 'estates',
+    name: 'Estates Property Return Claim',
+    desc: 'Return figure cited in Why choose Per Annum Estates section',
+    inputType: 'percent',
+    unitLabel: '%',
+    autoSynced: false,
+    platforms: ['PerAnnum'],
+    values: { 'PerAnnum': '30' },
+    lastUpdated: '11 Nov 2026, 4:20 PM',
+    placements: [
+      { platform: 'PerAnnum', page: 'Estates -> Why choose Per Annum Estates?', url: 'https://www.perannum.money/estates#:~:text=miss%20out%20on%20this', template: 'Most investors miss out on this {val} return due to:' }
+    ]
+  },
+  {
+    id: 'm_estates_ifa_ret',
+    group: 'estates',
+    name: 'Estates Return Range (IFA Dashboard)',
+    desc: 'Return range shown on IFA Dashboard Estates card',
+    inputType: 'range_percent',
+    unitLabel: 'Min - Max %',
+    autoSynced: false,
+    platforms: ['IFA Dashboard'],
+    values: { 'IFA Dashboard': { min: '40', max: '45' } },
+    lastUpdated: '20 Nov 2026, 4:30 PM',
+    placements: [
+      { platform: 'IFA Dashboard', page: 'Home -> Explore opportunities -> Estates card', url: 'https://ifa.lendbox.in/home#estates', template: 'Returns {val}' }
+    ]
+  },
+  {
+    id: 'm_estates_exit',
+    group: 'estates',
+    name: 'Estates Exit Opportunity Timeline',
+    desc: 'Expected investment cycle duration for real estate exits',
+    inputType: 'range_months',
+    unitLabel: 'Min - Max months',
+    autoSynced: false,
+    platforms: ['PerAnnum'],
+    values: { 'PerAnnum': { min: '12', max: '24' } },
+    lastUpdated: '11 Nov 2026, 4:20 PM',
+    placements: [
+      { platform: 'PerAnnum', page: 'Estates -> Short-term tenures', url: 'https://www.perannum.money/estates#:~:text=exit%20opportunities', template: 'Quick investment cycles with exit opportunities in {val}.' }
+    ]
+  },
+  {
+    id: 'm_estates_count',
+    group: 'estates',
+    name: 'Active Estates Listings Count',
+    desc: 'Live count of active real estate listings (auto-fetched from Listings DB)',
+    inputType: 'text',
+    unitLabel: 'Auto DB',
+    autoSynced: true,
+    platforms: ['IFA Dashboard'],
+    values: { 'IFA Dashboard': '2 Listings' },
+    lastUpdated: 'Live Sync (DB)',
+    placements: [
+      { platform: 'IFA Dashboard', page: 'Home -> Explore opportunities -> Estates card', url: 'https://ifa.lendbox.in/home#estates', template: 'Estates by Per Annum - {val}' }
+    ]
+  },
+
+  // GROUP 5: OTHER ASSET CLASSES & PLATFORM CLAIMS
+  {
+    id: 'm_overall_ret',
+    group: 'other_assets',
+    name: 'Overall Platform Return Range',
+    desc: 'Broad return range across all PerAnnum asset classes',
+    inputType: 'range_percent',
+    unitLabel: 'Min - Max %',
+    autoSynced: false,
+    platforms: ['PerAnnum'],
+    values: { 'PerAnnum': { min: '9', max: '30' } },
+    lastUpdated: '05 Nov 2026, 3:10 PM',
+    placements: [
+      { platform: 'PerAnnum', page: 'Homepage -> Why invest with Per Annum', url: 'https://www.perannum.money/#:~:text=returns%20on%20your%20investments', template: 'Earn {val} returns on your investments' }
+    ]
+  },
+  {
+    id: 'm_other_ret',
+    group: 'other_assets',
+    name: 'Other Asset Classes Return (IFA)',
+    desc: 'Advertised return for FDs, NCDs, and Pre-IPO shares on IFA Dashboard',
+    inputType: 'percent',
+    unitLabel: '%',
+    autoSynced: false,
+    platforms: ['IFA Dashboard'],
+    values: { 'IFA Dashboard': '9' },
+    lastUpdated: '20 Nov 2026, 4:30 PM',
+    placements: [
+      { platform: 'IFA Dashboard', page: 'Home -> Explore opportunities -> Other asset classes card', url: 'https://ifa.lendbox.in/home#other-assets', template: 'Returns Up to {val}' }
+    ]
+  },
+  {
+    id: 'm_other_min',
+    group: 'other_assets',
+    name: 'Other Asset Classes Min Investment (IFA)',
+    desc: 'Minimum entry ticket for other asset classes',
+    inputType: 'currency',
+    unitLabel: 'INR (₹)',
+    autoSynced: false,
+    platforms: ['IFA Dashboard'],
+    values: { 'IFA Dashboard': '5000' },
+    lastUpdated: '20 Nov 2026, 4:30 PM',
+    placements: [
+      { platform: 'IFA Dashboard', page: 'Home -> Explore opportunities -> Other asset classes card', url: 'https://ifa.lendbox.in/home#other-assets', template: 'Min. investment {val}' }
+    ]
+  },
+  {
+    id: 'm_other_count',
+    group: 'other_assets',
+    name: 'Active Other Assets Count',
+    desc: 'Live count of active fixed-income / other assets (auto-fetched from Assets DB)',
+    inputType: 'text',
+    unitLabel: 'Auto DB',
+    autoSynced: true,
+    platforms: ['IFA Dashboard'],
+    values: { 'IFA Dashboard': '4 Assets' },
+    lastUpdated: 'Live Sync (DB)',
+    placements: [
+      { platform: 'IFA Dashboard', page: 'Home -> Explore opportunities -> Other asset classes card', url: 'https://ifa.lendbox.in/home#other-assets', template: 'Other asset classes - {val}' }
+    ]
+  },
+
+  // GROUP 6: REGULATORY & COMPLIANCE LIMITS
+  {
+    id: 'm_rbi_prev',
+    group: 'regulatory',
+    name: 'RBI Previous P2P Exposure Limit',
+    desc: 'Historical exposure cap referenced in RBI disclaimer copy',
+    inputType: 'currency_lakhs',
+    unitLabel: 'Lakhs',
+    autoSynced: false,
+    platforms: ['PerAnnum', 'Lendbox'],
+    values: { 'PerAnnum': '10', 'Lendbox': '10' },
+    lastUpdated: '01 Jan 2026, 9:00 AM',
+    placements: [
+      { platform: 'PerAnnum', page: 'P2P Edge -> Footer -> RBI disclaimer', url: 'https://www.perannum.money/edge#:~:text=aggregate%20P2P%20exposure', template: 'Aggregate P2P exposure limit for lenders has been increased from {val} to ₹50 lakhs.' },
+      { platform: 'Lendbox', page: 'Lending Page -> RBI Registered NBFC Section', url: 'https://www.lendbox.in/lenders#:~:text=aggregate%20P2P%20exposure', template: 'RBI has increased the aggregate P2P exposure of a lender from {val} to ₹50 lakhs.' }
+    ]
+  },
+  {
+    id: 'm_rbi_rev',
+    group: 'regulatory',
+    name: 'RBI Revised P2P Exposure Limit',
+    desc: 'Current RBI maximum aggregate lender exposure limit',
+    inputType: 'currency_lakhs',
+    unitLabel: 'Lakhs',
+    autoSynced: false,
+    platforms: ['PerAnnum', 'Lendbox'],
+    values: { 'PerAnnum': '50', 'Lendbox': '50' },
+    lastUpdated: '01 Jan 2026, 9:00 AM',
+    placements: [
+      { platform: 'PerAnnum', page: 'P2P Edge -> Footer -> RBI disclaimer', url: 'https://www.perannum.money/edge#:~:text=to%20%E2%82%B950%20lakhs', template: 'Aggregate P2P exposure limit for lenders has been increased from ₹10 lakhs to {val}.' },
+      { platform: 'Lendbox', page: 'Lending Page -> RBI Registered NBFC Section', url: 'https://www.lendbox.in/lenders#:~:text=to%20%E2%82%B950%20lakhs', template: 'RBI has increased the aggregate P2P exposure of a lender from ₹10 lakhs to {val}.' }
+    ]
+  }
+];
+
+let AUDIT_LOGS = [
+  {
+    id: 'log_1',
+    time: '27 Nov 2026, 5:15 PM',
+    metricId: 'm_aum',
+    metricName: 'Total Funds Deployed (AUM)',
+    platforms: ['PerAnnum', 'Lendbox'],
+    oldValues: { 'PerAnnum': '11450', 'Lendbox': '11450' },
+    newValues: { 'PerAnnum': '11898', 'Lendbox': '11898' },
+    oldDisplay: '11,450 Cr.+',
+    newDisplay: '11,898 Cr.+',
+    reason: 'November monthly AUM refresh from Finance MIS',
+    user: 'rishabh.jain@lendbox.in',
+    reverted: false
+  },
+  {
+    id: 'log_2',
+    time: '27 Nov 2026, 5:15 PM',
+    metricId: 'm_active_users',
+    metricName: 'Active Users / Lenders',
+    platforms: ['PerAnnum', 'Lendbox'],
+    oldValues: { 'PerAnnum': '5.25', 'Lendbox': '5.25' },
+    newValues: { 'PerAnnum': '5.40', 'Lendbox': '5.40' },
+    oldDisplay: '5.25L+',
+    newDisplay: '5.40L+',
+    reason: 'Monthly active user count update',
+    user: 'rishabh.jain@lendbox.in',
+    reverted: false
+  },
+  {
+    id: 'log_3',
+    time: '15 Nov 2026, 2:40 PM',
+    metricId: 'm_avg_ret_pa',
+    metricName: 'Average Annual Return Delivered (PerAnnum)',
+    platforms: ['PerAnnum'],
+    oldValues: { 'PerAnnum': { val: '14.21', year: '2025' } },
+    newValues: { 'PerAnnum': { val: '14.37', year: '2025' } },
+    oldDisplay: '14.21% (2025)',
+    newDisplay: '14.37% (2025)',
+    reason: 'Updated verified 2025 average return per Risk team report',
+    user: 'ops.admin@lendbox.in',
+    reverted: false
+  }
+];
+
+// ---------------------------------------------------------
+// STATE MANAGEMENT
+// ---------------------------------------------------------
+let state = {
+  activeTab: 'metrics',
+  search: '',
+  platformFilter: 'all',
+  statusFilter: 'all',
+  collapsedGroups: {},
+  allCollapsed: false,
+  drawerMetricId: null,
+  drawerMode: 'edit', // 'edit' | 'confirm' | 'verified'
+  draftSyncMode: 'sync', // 'sync' | 'custom'
+  draftSelectedPlatforms: [],
+  draftSyncValue: null,
+  draftCustomValues: {},
+  draftReason: '',
+  verifiedPlacements: {}
+};
+
+function hasConflict(metric) {
+  if (metric.autoSynced || metric.platforms.length <= 1) return false;
+  const serialized = metric.platforms.map(p => JSON.stringify(metric.values[p]));
+  return new Set(serialized).size > 1;
+}
+
+function getPlatformBadgeClass(p) {
+  if (p === 'PerAnnum') return 'badge-perannum';
+  if (p === 'Lendbox') return 'badge-lendbox';
+  return 'badge-ifa';
+}
+
+function deepClone(obj) {
+  return JSON.parse(JSON.stringify(obj));
+}
+
+// ---------------------------------------------------------
+// RENDER MAIN UI
+// ---------------------------------------------------------
+function updateKPIs() {
+  const totalMetrics = METRICS.length;
+  const totalPlacements = METRICS.reduce((acc, m) => acc + m.placements.length, 0);
+  const conflicts = METRICS.filter(m => hasConflict(m)).length;
+
+  document.getElementById('kpiTotalMetrics').textContent = totalMetrics;
+  document.getElementById('kpiTotalPlacements').textContent = totalPlacements;
+  document.getElementById('kpiConflicts').textContent = conflicts;
+  document.getElementById('tabMetricCount').textContent = totalMetrics;
+  document.getElementById('tabAuditCount').textContent = AUDIT_LOGS.length;
+
+  if (AUDIT_LOGS.length > 0) {
+    document.getElementById('kpiLastUpdate').textContent = AUDIT_LOGS[0].time;
+    document.getElementById('kpiLastBy').textContent = 'By ' + AUDIT_LOGS[0].user;
+  }
+}
+
+function renderGroups() {
+  const container = document.getElementById('groupsContainer');
+  const q = state.search.toLowerCase().trim();
+  let html = '';
+  let visibleMetricCount = 0;
+
+  GROUPS.forEach(group => {
+    const groupMetrics = METRICS.filter(m => {
+      if (m.group !== group.id) return false;
+      if (state.platformFilter !== 'all' && !m.platforms.includes(state.platformFilter)) return false;
+
+      const conflict = hasConflict(m);
+      if (state.statusFilter === 'conflict' && !conflict) return false;
+      if (state.statusFilter === 'auto' && !m.autoSynced) return false;
+      if (state.statusFilter === 'synced' && (conflict || m.autoSynced)) return false;
+
+      if (q) {
+        const hay = [
+          m.name,
+          m.desc,
+          ...m.platforms,
+          ...m.placements.map(pl => pl.page + ' ' + pl.template)
+        ].join(' ').toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (groupMetrics.length === 0) return;
+    visibleMetricCount += groupMetrics.length;
+
+    const isCollapsed = !!state.collapsedGroups[group.id];
+    const conflictCount = groupMetrics.filter(m => hasConflict(m)).length;
+
+    html += `
+      <div class="metric-group">
+        <div class="group-header ${isCollapsed ? 'collapsed' : ''}" onclick="toggleGroup('${group.id}')">
+          <div class="group-header-left">
+            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            <span class="group-title">${group.name}</span>
+            <span class="group-desc">- ${group.desc}</span>
+          </div>
+          <div class="group-meta">
+            ${conflictCount > 0 ? `<span class="badge badge-conflict">${conflictCount} Override / Mismatch</span>` : ''}
+            <span class="badge badge-auto">${groupMetrics.length} metrics</span>
+          </div>
+        </div>
+        ${isCollapsed ? '' : `
+          <table class="metrics-table">
+            <thead>
+              <tr>
+                <th style="width:26%;">Metric</th>
+                <th style="width:22%;">Current Live Value</th>
+                <th style="width:17%;">Platforms</th>
+                <th style="width:12%;">Placements</th>
+                <th style="width:13%;">Status</th>
+                <th style="width:10%; text-align:right;">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${groupMetrics.map(m => renderMetricRow(m)).join('')}
+            </tbody>
+          </table>
+        `}
+      </div>
+    `;
+  });
+
+  if (visibleMetricCount === 0) {
+    html = `<div class="empty-state">No metrics match your current search or filter. Try clearing the filters.</div>`;
+  }
+
+  container.innerHTML = html;
+}
+
+function renderMetricRow(m) {
+  const conflict = hasConflict(m);
+  let valueHtml = '';
+
+  if (conflict) {
+    valueHtml = `<div class="value-breakdown">` +
+      m.platforms.map(p => `<div class="val-line"><span class="badge ${getPlatformBadgeClass(p)}">${p}</span> <strong>${formatDisplayValue(m, m.values[p])}</strong></div>`).join('') +
+      `</div>`;
+  } else {
+    const firstVal = m.values[m.platforms[0]];
+    valueHtml = `<div class="value-display">${formatDisplayValue(m, firstVal)}</div>
+                 <div class="metric-helper">Updated: ${m.lastUpdated}</div>`;
+  }
+
+  let statusBadge = `<span class="badge badge-synced">Synced</span>`;
+  if (m.autoSynced) statusBadge = `<span class="badge badge-auto">Auto-Synced (DB)</span>`;
+  else if (conflict) statusBadge = `<span class="badge badge-conflict">Override Active</span>`;
+
+  const actionBtn = m.autoSynced
+    ? `<button class="btn-view-sm" onclick="openDrawer('${m.id}')">Inspect</button>`
+    : `<button class="btn-update-sm" onclick="openDrawer('${m.id}')">Update</button>`;
+
+  return `
+    <tr>
+      <td class="metric-name-cell">
+        <div class="metric-title">${m.name}</div>
+        <div class="metric-helper">${m.desc}</div>
+      </td>
+      <td>${valueHtml}</td>
+      <td>
+        <div class="platforms-wrap">
+          ${m.platforms.map(p => `<span class="badge ${getPlatformBadgeClass(p)}">${p}</span>`).join('')}
+        </div>
+      </td>
+      <td>
+        <button class="placement-link-btn" onclick="openDrawer('${m.id}')">
+          ${m.placements.length} ${m.placements.length === 1 ? 'place' : 'places'} ->
+        </button>
+      </td>
+      <td>${statusBadge}</td>
+      <td style="text-align:right;">${actionBtn}</td>
+    </tr>
+  `;
+}
+
+function renderAuditLog() {
+  const tbody = document.getElementById('auditTableBody');
+  if (AUDIT_LOGS.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" class="empty-state">No update history yet.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = AUDIT_LOGS.map(log => `
+    <tr>
+      <td style="white-space:nowrap; font-size:12px; color:var(--text-secondary);">${log.time}</td>
+      <td><strong>${log.metricName}</strong></td>
+      <td>
+        <div class="platforms-wrap">
+          ${log.platforms.map(p => `<span class="badge ${getPlatformBadgeClass(p)}">${p}</span>`).join('')}
+        </div>
+      </td>
+      <td style="font-size:12px;">
+        <span class="old-val">${log.oldDisplay}</span> -> <span class="new-val">${log.newDisplay}</span>
+      </td>
+      <td style="font-size:12px; color:var(--text-secondary); max-width:200px;">${log.reason}</td>
+      <td style="font-size:12px; color:var(--text-muted);">${log.user}</td>
+      <td style="text-align:right;">
+        ${log.reverted
+          ? `<span class="badge badge-auto">Reverted</span>`
+          : `<button class="btn-revert" onclick="revertAuditLog('${log.id}')">Revert</button>`}
+      </td>
+    </tr>
+  `).join('');
+}
+
+// ---------------------------------------------------------
+// DRAWER: IMPACT PREVIEW, SMART INPUTS, CONFIRM & VERIFY
+// ---------------------------------------------------------
+function openDrawer(metricId) {
+  const m = METRICS.find(x => x.id === metricId);
+  if (!m) return;
+
+  const groupObj = GROUPS.find(g => g.id === m.group);
+  state.drawerMetricId = metricId;
+  state.drawerMode = 'edit';
+  state.draftSelectedPlatforms = [...m.platforms];
+  state.draftSyncMode = hasConflict(m) ? 'custom' : 'sync';
+  state.draftSyncValue = deepClone(m.values[m.platforms[0]]);
+  state.draftCustomValues = deepClone(m.values);
+  state.draftReason = '';
+  state.verifiedPlacements = {};
+
+  document.getElementById('drawerTitle').textContent = m.name;
+  document.getElementById('drawerSubtitle').textContent = (groupObj ? groupObj.name : '') + ' | Input format: ' + m.unitLabel;
+
+  renderDrawerContent();
+  document.getElementById('drawerBackdrop').classList.add('open');
+  document.getElementById('editDrawer').classList.add('open');
+}
+
+function closeDrawer() {
+  document.getElementById('drawerBackdrop').classList.remove('open');
+  document.getElementById('editDrawer').classList.remove('open');
+  state.drawerMetricId = null;
+}
+
+function buildSmartInputHtml(m, val, onInputAttr) {
+  if (m.inputType === 'currency') {
+    return `
+      <div class="input-group">
+        <span class="input-addon">₹</span>
+        <input type="number" step="1" min="0" value="${val}" ${onInputAttr}>
+      </div>`;
+  }
+  if (m.inputType === 'currency_lakhs') {
+    return `
+      <div class="input-group">
+        <span class="input-addon">₹</span>
+        <input type="number" step="1" min="1" value="${val}" ${onInputAttr}>
+        <span class="input-addon suffix">lakhs</span>
+      </div>`;
+  }
+  if (m.inputType === 'percent' || m.inputType === 'percent_plus' || m.inputType === 'percent_growth') {
+    const suf = m.inputType === 'percent_plus' ? '%+' : '%';
+    const pre = m.inputType === 'percent_growth' ? '<span class="input-addon">+</span>' : '';
+    return `
+      <div class="input-group">
+        ${pre}
+        <input type="number" step="0.01" min="0" max="100" value="${val}" ${onInputAttr}>
+        <span class="input-addon suffix">${suf}</span>
+      </div>`;
+  }
+  if (m.inputType === 'percent_year') {
+    return `
+      <div class="input-row" style="width:100%;">
+        <div class="input-group">
+          <input type="number" step="0.01" min="0" max="100" value="${val.val}" data-part="val" ${onInputAttr}>
+          <span class="input-addon suffix">%</span>
+        </div>
+        <div class="input-group">
+          <span class="input-addon">Year</span>
+          <input type="number" step="1" min="2015" max="2035" value="${val.year}" data-part="year" ${onInputAttr}>
+        </div>
+      </div>`;
+  }
+  if (m.inputType === 'range_percent' || m.inputType === 'range_months') {
+    const suf = m.inputType === 'range_percent' ? '%' : 'months';
+    return `
+      <div class="input-row" style="width:100%;">
+        <div class="input-group">
+          <span class="input-addon">Min</span>
+          <input type="number" step="0.1" min="0" value="${val.min}" data-part="min" ${onInputAttr}>
+          <span class="input-addon suffix">${suf}</span>
+        </div>
+        <div class="input-group">
+          <span class="input-addon">Max</span>
+          <input type="number" step="0.1" min="0" value="${val.max}" data-part="max" ${onInputAttr}>
+          <span class="input-addon suffix">${suf}</span>
+        </div>
+      </div>`;
+  }
+  if (m.inputType === 'cr_plus' || m.inputType === 'lakh_plus' || m.inputType === 'plus_int' || m.inputType === 'years_plus' || m.inputType === 'months') {
+    const step = (m.inputType === 'lakh_plus' || m.inputType === 'cr_plus') ? '0.01' : '1';
+    return `
+      <div class="input-group">
+        <input type="number" step="${step}" min="0" value="${val}" ${onInputAttr}>
+        <span class="input-addon suffix">${m.unitLabel}</span>
+      </div>`;
+  }
+  if (m.inputType === 'top_percent') {
+    return `
+      <div class="input-group">
+        <span class="input-addon">Top</span>
+        <input type="number" step="0.1" min="0.1" max="100" value="${val}" ${onInputAttr}>
+        <span class="input-addon suffix">%</span>
+      </div>`;
+  }
+  if (m.inputType === 'rating') {
+    return `
+      <div class="input-group">
+        <input type="number" step="0.1" min="1" max="5" value="${val}" ${onInputAttr}>
+        <span class="input-addon suffix">/ 5</span>
+      </div>`;
+  }
+  return `
+    <div class="input-group">
+      <input type="text" value="${val}" ${onInputAttr}>
+    </div>`;
+}
+
+function getProposedValueForPlatform(m, platform) {
+  if (!state.draftSelectedPlatforms.includes(platform)) return m.values[platform];
+  if (state.draftSyncMode === 'sync') return state.draftSyncValue;
+  return state.draftCustomValues[platform];
+}
+
+function validateDraft(m) {
+  if (state.draftSelectedPlatforms.length === 0) return 'Select at least one platform to update.';
+  const valsToCheck = state.draftSyncMode === 'sync'
+    ? [state.draftSyncValue]
+    : state.draftSelectedPlatforms.map(p => state.draftCustomValues[p]);
+
+  for (const v of valsToCheck) {
+    if (m.inputType === 'range_percent' || m.inputType === 'range_months') {
+      if (v.min === '' || v.max === '' || isNaN(Number(v.min)) || isNaN(Number(v.max))) return 'Enter valid Min and Max numbers.';
+      if (Number(v.max) <= Number(v.min)) return 'Max value must be greater than Min value.';
+    } else if (m.inputType === 'percent_year') {
+      if (v.val === '' || v.year === '' || isNaN(Number(v.val))) return 'Enter a valid percentage and year.';
+    } else if (m.inputType === 'rating') {
+      if (Number(v) < 1 || Number(v) > 5) return 'Rating must be between 1.0 and 5.0.';
+    } else if (m.inputType !== 'text') {
+      if (v === '' || isNaN(Number(v)) || Number(v) < 0) return 'Enter a valid positive number.';
+    } else {
+      if (!String(v).trim()) return 'Value cannot be empty.';
+    }
+  }
+  return null;
+}
+
+function hasAnyChange(m) {
+  return state.draftSelectedPlatforms.some(p => {
+    return JSON.stringify(getProposedValueForPlatform(m, p)) !== JSON.stringify(m.values[p]);
+  });
+}
+
+function renderDrawerContent() {
+  const m = METRICS.find(x => x.id === state.drawerMetricId);
+  if (!m) return;
+
+  const body = document.getElementById('drawerBody');
+  const footer = document.getElementById('drawerFooter');
+
+  // Auto-synced read-only view
+  if (m.autoSynced) {
+    body.innerHTML = `
+      <div class="banner-info">
+        <strong>Auto-Synced from Product Database:</strong> This count updates automatically whenever listings or assets are added or closed in the database. Manual editing is locked to prevent mismatches.
+      </div>
+      <div class="section-box">
+        <div class="section-box-title">Current Live Value</div>
+        <div style="font-size:18px; font-weight:700;">${formatDisplayValue(m, m.values[m.platforms[0]])}</div>
+      </div>
+      ${renderPlacementsSection(m, false)}
+    `;
+    footer.innerHTML = `
+      <div style="font-size:12px; color:var(--text-muted);">Read-only system metric</div>
+      <button class="btn-secondary" onclick="closeDrawer()">Close</button>
+    `;
+    return;
+  }
+
+  // Mode 1: Edit & Live Impact Preview
+  if (state.drawerMode === 'edit') {
+    const err = validateDraft(m);
+    const changed = hasAnyChange(m);
+    const multiPlatform = m.platforms.length > 1;
+    const affectedCount = m.placements.filter(pl => state.draftSelectedPlatforms.includes(pl.platform)).length;
+
+    let inputSectionHtml = '';
+    if (state.draftSyncMode === 'sync' || !multiPlatform) {
+      inputSectionHtml = `
+        ${buildSmartInputHtml(m, state.draftSyncValue, `oninput="handleSyncInput(this)"`)}
+        <div class="format-hint">Formatting is applied automatically on live pages (e.g., Indian commas, ₹, or %).</div>
+      `;
+    } else {
+      inputSectionHtml = `
+        <div class="override-grid">
+          ${m.platforms.map(p => {
+            const isSel = state.draftSelectedPlatforms.includes(p);
+            return `
+              <div class="override-row" style="${isSel ? '' : 'opacity:0.45;'}">
+                <div style="min-width:110px;">
+                  <span class="badge ${getPlatformBadgeClass(p)}">${p}</span>
+                </div>
+                <div style="flex:1;">
+                  ${buildSmartInputHtml(m, state.draftCustomValues[p], `data-plat="${p}" ${isSel ? '' : 'disabled'} oninput="handleCustomInput(this)"`)}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    body.innerHTML = `
+      ${hasConflict(m) ? `
+        <div class="banner-warn">
+          <strong>Existing mismatch detected:</strong> Platforms currently show different values for this metric. Switch to "Sync same value" below to unify them in one update, or keep custom values per platform.
+        </div>` : ''}
+
+      <div class="section-box">
+        <div class="section-box-title">
+          <span>1. Enter New Value & Select Platforms</span>
+          ${multiPlatform ? `
+            <label style="font-size:11.5px; text-transform:none; letter-spacing:0; font-weight:500; cursor:pointer; display:flex; align-items:center; gap:5px; color:var(--text-primary);">
+              <input type="checkbox" ${state.draftSyncMode === 'custom' ? 'checked' : ''} onchange="toggleSyncMode(this.checked)" style="accent-color:var(--btn-green);">
+              Set custom value per platform
+            </label>
+          ` : ''}
+        </div>
+
+        ${inputSectionHtml}
+        ${err ? `<div class="error-text">${err}</div>` : ''}
+
+        <div class="sync-mode-bar">
+          <div>
+            <div style="font-size:12px; font-weight:600; color:var(--text-secondary);">Apply update to platforms:</div>
+            <div class="checkbox-row">
+              ${m.platforms.map(p => {
+                const checked = state.draftSelectedPlatforms.includes(p);
+                return `
+                  <label class="platform-check ${checked ? 'checked' : ''}">
+                    <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleDraftPlatform('${p}', this.checked)">
+                    ${p}
+                  </label>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="livePreviewContainer">
+        ${renderPlacementsSection(m, false)}
+      </div>
+    `;
+
+    footer.innerHTML = `
+      <div style="font-size:12px; color:var(--text-secondary);">
+        Will update <strong>${affectedCount} ${affectedCount === 1 ? 'placement' : 'placements'}</strong> across <strong>${state.draftSelectedPlatforms.length} ${state.draftSelectedPlatforms.length === 1 ? 'platform' : 'platforms'}</strong>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-secondary" onclick="closeDrawer()">Cancel</button>
+        <button class="btn-primary" id="reviewBtn" ${err || !changed ? 'disabled' : ''} onclick="goToConfirmStep()">Review & Publish -></button>
+      </div>
+    `;
+    return;
+  }
+
+  // Mode 2: Confirmation & Mandatory Update Reason
+  if (state.drawerMode === 'confirm') {
+    const affectedPlatforms = state.draftSelectedPlatforms.filter(p => JSON.stringify(getProposedValueForPlatform(m, p)) !== JSON.stringify(m.values[p]));
+    const summaryRows = affectedPlatforms.map(p => `
+      <div style="display:flex; align-items:center; justify-content:space-between; padding:8px 0; border-bottom:1px solid #f1f5f9;">
+        <span class="badge ${getPlatformBadgeClass(p)}">${p}</span>
+        <div>
+          <span class="old-val">${formatDisplayValue(m, m.values[p])}</span>
+          ->
+          <span class="new-val">${formatDisplayValue(m, getProposedValueForPlatform(m, p))}</span>
+        </div>
+      </div>
+    `).join('');
+
+    body.innerHTML = `
+      <div class="section-box">
+        <div class="section-box-title">Confirm Changes Before Publishing Live</div>
+        ${summaryRows}
+        <div style="margin-top:10px; font-size:12px; color:var(--text-muted);">
+          Saving will update the centralized API and automatically purge website caches so live users see the new values immediately.
+        </div>
+      </div>
+
+      <div class="section-box">
+        <div class="section-box-title">Reason for Update (Required for Audit Log)</div>
+        <div class="reason-chips">
+          <button class="reason-chip" onclick="setReason('Monthly metrics refresh from Finance')">Monthly metrics refresh</button>
+          <button class="reason-chip" onclick="setReason('Standardizing mismatch across platforms')">Fixing platform mismatch</button>
+          <button class="reason-chip" onclick="setReason('Product / business terms revised')">Business terms revised</button>
+          <button class="reason-chip" onclick="setReason('Compliance / RBI update')">Compliance update</button>
+        </div>
+        <textarea class="textarea-input" id="reasonInput" placeholder="Briefly explain why this number is being changed..." oninput="state.draftReason = this.value; updatePublishBtn();">${state.draftReason}</textarea>
+      </div>
+    `;
+
+    footer.innerHTML = `
+      <button class="btn-secondary" onclick="state.drawerMode='edit'; renderDrawerContent();"><- Back to Edit</button>
+      <button class="btn-primary" id="confirmPublishBtn" ${!state.draftReason.trim() ? 'disabled' : ''} onclick="publishMetricUpdate()">Confirm & Publish Live</button>
+    `;
+    return;
+  }
+
+  // Mode 3: Post-Update Verification Mode
+  if (state.drawerMode === 'verified') {
+    const affectedPlacements = m.placements.filter(pl => state.draftSelectedPlatforms.includes(pl.platform));
+    const checkedCount = Object.values(state.verifiedPlacements).filter(Boolean).length;
+
+    body.innerHTML = `
+      <div class="banner-success">
+        <strong>Published live successfully!</strong> Updated across ${affectedPlacements.length} placement(s) and cache purged. Use the direct links below to verify the live pages before closing.
+      </div>
+      <div style="display:flex; align-items:center; justify-content:space-between; font-size:12px; color:var(--text-secondary);">
+        <span>Verification progress: <strong>${checkedCount} of ${affectedPlacements.length}</strong> checked</span>
+        <button class="btn-secondary" style="padding:4px 8px; font-size:11.5px;" onclick="markAllVerified()">Mark All Verified</button>
+      </div>
+      ${renderPlacementsSection(m, true)}
+    `;
+
+    footer.innerHTML = `
+      <div style="font-size:12px; color:var(--text-muted);">Recorded in Audit Log with 1-click Rollback</div>
+      <button class="btn-primary" onclick="closeDrawer()">Done</button>
+    `;
+  }
+}
+
+function renderPlacementsSection(m, verifyMode) {
+  const list = verifyMode
+    ? m.placements.filter(pl => state.draftSelectedPlatforms.includes(pl.platform))
+    : m.placements;
+
+  const cardsHtml = list.map((pl, idx) => {
+    const isIncluded = state.draftSelectedPlatforms.includes(pl.platform);
+    const oldVal = m.values[pl.platform];
+    const newVal = getProposedValueForPlatform(m, pl.platform);
+    const isChanged = !verifyMode && isIncluded && JSON.stringify(oldVal) !== JSON.stringify(newVal);
+
+    const oldStr = formatForSentence(m, oldVal, pl.customFmt);
+    const newStr = formatForSentence(m, newVal, pl.customFmt);
+
+    let valMarkup = `<span class="unchanged-val">${oldStr}</span>`;
+    if (verifyMode) {
+      valMarkup = `<span class="new-val">${oldStr}</span>`;
+    } else if (isChanged) {
+      valMarkup = `<span class="old-val">${oldStr}</span><span class="new-val">${newStr}</span>`;
+    }
+
+    const previewSentence = pl.template.replace('{val}', valMarkup);
+    const isVerified = !!state.verifiedPlacements[idx];
+
+    return `
+      <div class="placement-card ${!isIncluded && !verifyMode ? 'skipped' : ''}">
+        <div class="placement-top">
+          <div class="placement-loc">
+            <span class="badge ${getPlatformBadgeClass(pl.platform)}">${pl.platform}</span>
+            <span>${pl.page}</span>
+            ${!isIncluded && !verifyMode ? `<span class="badge badge-auto">Unchanged</span>` : ''}
+          </div>
+          <a class="live-jump-link" href="${pl.url}" target="_blank" rel="noopener noreferrer" onclick="showToast('Opening live page & highlighting exact text...')">
+            ${verifyMode ? 'Verify Live' : 'Open Live Page'} &#8599;
+          </a>
+        </div>
+        <div class="copy-preview">${previewSentence}</div>
+        ${verifyMode ? `
+          <div class="verify-bar">
+            <label class="verify-check-label">
+              <input type="checkbox" ${isVerified ? 'checked' : ''} onchange="toggleVerified(${idx}, this.checked)">
+              I verified this number on the live page
+            </label>
+            ${isVerified ? `<span class="badge badge-synced">Verified</span>` : `<span style="font-size:11px; color:var(--text-muted);">Pending check</span>`}
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <div class="section-box">
+      <div class="section-box-title">
+        <span>${verifyMode ? 'Live Verification Checklist' : '2. Live Copy Preview & Exact Placements (' + list.length + ')'}</span>
+        <span style="font-size:11px; text-transform:none; font-weight:400; color:var(--text-muted);">Click link to jump & highlight</span>
+      </div>
+      <div class="placement-list">${cardsHtml}</div>
+    </div>
+  `;
+}
+
+// ---------------------------------------------------------
+// DRAWER INPUT HANDLERS (LIVE PREVIEW WITHOUT LOSING FOCUS)
+// ---------------------------------------------------------
+function updateLivePreviewOnly() {
+  const m = METRICS.find(x => x.id === state.drawerMetricId);
+  if (!m) return;
+  const previewContainer = document.getElementById('livePreviewContainer');
+  if (previewContainer) previewContainer.innerHTML = renderPlacementsSection(m, false);
+
+  const err = validateDraft(m);
+  const changed = hasAnyChange(m);
+  const reviewBtn = document.getElementById('reviewBtn');
+  if (reviewBtn) reviewBtn.disabled = !!(err || !changed);
+}
+
+function handleSyncInput(el) {
+  const part = el.getAttribute('data-part');
+  if (part) {
+    state.draftSyncValue[part] = el.value;
+  } else {
+    state.draftSyncValue = el.value;
+  }
+  updateLivePreviewOnly();
+}
+
+function handleCustomInput(el) {
+  const plat = el.getAttribute('data-plat');
+  const part = el.getAttribute('data-part');
+  if (part) {
+    state.draftCustomValues[plat][part] = el.value;
+  } else {
+    state.draftCustomValues[plat] = el.value;
+  }
+  updateLivePreviewOnly();
+}
+
+function toggleSyncMode(isCustom) {
+  const m = METRICS.find(x => x.id === state.drawerMetricId);
+  state.draftSyncMode = isCustom ? 'custom' : 'sync';
+  if (isCustom) {
+    m.platforms.forEach(p => {
+      if (state.draftCustomValues[p] === undefined) state.draftCustomValues[p] = deepClone(state.draftSyncValue);
+    });
+  } else {
+    state.draftSyncValue = deepClone(state.draftCustomValues[m.platforms[0]]);
+  }
+  renderDrawerContent();
+}
+
+function toggleDraftPlatform(platform, isChecked) {
+  if (isChecked) {
+    if (!state.draftSelectedPlatforms.includes(platform)) state.draftSelectedPlatforms.push(platform);
+  } else {
+    state.draftSelectedPlatforms = state.draftSelectedPlatforms.filter(p => p !== platform);
+  }
+  renderDrawerContent();
+}
+
+function goToConfirmStep() {
+  state.drawerMode = 'confirm';
+  renderDrawerContent();
+}
+
+function setReason(txt) {
+  state.draftReason = txt;
+  const el = document.getElementById('reasonInput');
+  if (el) el.value = txt;
+  updatePublishBtn();
+}
+
+function updatePublishBtn() {
+  const btn = document.getElementById('confirmPublishBtn');
+  if (btn) btn.disabled = !state.draftReason.trim();
+}
+
+function getFormattedTimestamp() {
+  const d = new Date();
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  let hrs = d.getHours();
+  const ampm = hrs >= 12 ? 'PM' : 'AM';
+  hrs = hrs % 12 || 12;
+  const mins = String(d.getMinutes()).padStart(2, '0');
+  return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}, ${hrs}:${mins} ${ampm}`;
+}
+
+function publishMetricUpdate() {
+  const m = METRICS.find(x => x.id === state.drawerMetricId);
+  if (!m) return;
+
+  const nowStr = getFormattedTimestamp();
+  const oldValsCopy = deepClone(m.values);
+  const changedPlatforms = [];
+
+  state.draftSelectedPlatforms.forEach(p => {
+    const newVal = deepClone(getProposedValueForPlatform(m, p));
+    if (JSON.stringify(newVal) !== JSON.stringify(m.values[p])) {
+      m.values[p] = newVal;
+      changedPlatforms.push(p);
+    }
+  });
+
+  if (changedPlatforms.length === 0) return;
+
+  m.lastUpdated = nowStr;
+
+  const oldDisp = changedPlatforms.map(p => (changedPlatforms.length > 1 ? p + ': ' : '') + formatDisplayValue(m, oldValsCopy[p])).join(' | ');
+  const newDisp = changedPlatforms.map(p => (changedPlatforms.length > 1 ? p + ': ' : '') + formatDisplayValue(m, m.values[p])).join(' | ');
+
+  AUDIT_LOGS.unshift({
+    id: 'log_' + Date.now(),
+    time: nowStr,
+    metricId: m.id,
+    metricName: m.name,
+    platforms: changedPlatforms,
+    oldValues: oldValsCopy,
+    newValues: deepClone(m.values),
+    oldDisplay: oldDisp,
+    newDisplay: newDisp,
+    reason: state.draftReason.trim(),
+    user: 'rishabh.jain@lendbox.in',
+    reverted: false
+  });
+
+  state.drawerMode = 'verified';
+  state.verifiedPlacements = {};
+  updateKPIs();
+  renderGroups();
+  renderAuditLog();
+  renderDrawerContent();
+  showToast('Published live & cache purged!', true);
+}
+
+function toggleVerified(idx, checked) {
+  state.verifiedPlacements[idx] = checked;
+  renderDrawerContent();
+}
+
+function markAllVerified() {
+  const m = METRICS.find(x => x.id === state.drawerMetricId);
+  const list = m.placements.filter(pl => state.draftSelectedPlatforms.includes(pl.platform));
+  list.forEach((_, idx) => { state.verifiedPlacements[idx] = true; });
+  renderDrawerContent();
+}
+
+// ---------------------------------------------------------
+// AUDIT LOG ROLLBACK
+// ---------------------------------------------------------
+function revertAuditLog(logId) {
+  const log = AUDIT_LOGS.find(l => l.id === logId);
+  if (!log || log.reverted) return;
+
+  const m = METRICS.find(x => x.id === log.metricId);
+  if (!m) return;
+
+  const nowStr = getFormattedTimestamp();
+  const prevBeforeRevert = deepClone(m.values);
+
+  log.platforms.forEach(p => {
+    if (log.oldValues[p] !== undefined) {
+      m.values[p] = deepClone(log.oldValues[p]);
+    }
+  });
+  m.lastUpdated = nowStr;
+  log.reverted = true;
+
+  AUDIT_LOGS.unshift({
+    id: 'log_' + Date.now(),
+    time: nowStr,
+    metricId: m.id,
+    metricName: m.name,
+    platforms: log.platforms,
+    oldValues: prevBeforeRevert,
+    newValues: deepClone(m.values),
+    oldDisplay: log.newDisplay,
+    newDisplay: log.oldDisplay,
+    reason: 'Reverted change from ' + log.time,
+    user: 'rishabh.jain@lendbox.in',
+    reverted: false
+  });
+
+  updateKPIs();
+  renderGroups();
+  renderAuditLog();
+  showToast('Reverted "' + m.name + '" back to ' + log.oldDisplay, true);
+}
+
+// ---------------------------------------------------------
+// ADD NEW METRIC MODAL
+// ---------------------------------------------------------
+function openAddModal() {
+  const sel = document.getElementById('newMetricGroup');
+  sel.innerHTML = GROUPS.map(g => `<option value="${g.id}">${g.name}</option>`).join('');
+  document.getElementById('newMetricName').value = '';
+  document.getElementById('newMetricDesc').value = '';
+  document.getElementById('newMetricVal').value = '';
+  document.getElementById('newMetricLocation').value = '';
+  document.getElementById('newMetricTemplate').value = '';
+  document.getElementById('addModalBackdrop').classList.add('open');
+}
+
+function closeAddModal() {
+  document.getElementById('addModalBackdrop').classList.remove('open');
+}
+
+function saveNewMetric() {
+  const group = document.getElementById('newMetricGroup').value;
+  const name = document.getElementById('newMetricName').value.trim();
+  const desc = document.getElementById('newMetricDesc').value.trim() || 'Platform metric';
+  const inputType = document.getElementById('newMetricType').value;
+  const rawVal = document.getElementById('newMetricVal').value.trim();
+  const location = document.getElementById('newMetricLocation').value.trim() || 'Homepage -> Main Section';
+  const template = document.getElementById('newMetricTemplate').value.trim() || (name + ': {val}');
+
+  const checkedPlats = Array.from(document.querySelectorAll('#newMetricPlatforms input:checked')).map(i => i.value);
+
+  if (!name || !rawVal || checkedPlats.length === 0) {
+    showToast('Please enter Metric Name, Initial Value, and select at least one platform.');
+    return;
+  }
+
+  let parsedVal = rawVal;
+  if (inputType === 'range_percent') {
+    const parts = rawVal.split('-');
+    parsedVal = { min: (parts[0] || '10').trim(), max: (parts[1] || '15').trim() };
+  }
+
+  const values = {};
+  const placements = [];
+  checkedPlats.forEach(p => {
+    values[p] = deepClone(parsedVal);
+    const baseUrl = p === 'PerAnnum' ? 'https://www.perannum.money/' : (p === 'Lendbox' ? 'https://www.lendbox.in/' : 'https://ifa.lendbox.in/home');
+    placements.push({ platform: p, page: location, url: baseUrl, template: template.includes('{val}') ? template : template + ' {val}' });
+  });
+
+  const unitMap = { percent: '%', currency: 'INR (₹)', integer: 'Number', decimal: 'Decimal', range_percent: 'Min - Max %', text: 'Text' };
+
+  METRICS.push({
+    id: 'm_custom_' + Date.now(),
+    group,
+    name,
+    desc,
+    inputType,
+    unitLabel: unitMap[inputType] || 'Value',
+    autoSynced: false,
+    platforms: checkedPlats,
+    values,
+    lastUpdated: getFormattedTimestamp(),
+    placements
+  });
+
+  closeAddModal();
+  updateKPIs();
+  renderGroups();
+  showToast('Added "' + name + '" to LB Stats!', true);
+}
+
+// ---------------------------------------------------------
+// EXPORT CSV
+// ---------------------------------------------------------
+function exportAuditCsv() {
+  const rows = [['Group', 'Metric Name', 'Platform', 'Current Live Value', 'Page / Placement', 'Status', 'Last Updated']];
+  METRICS.forEach(m => {
+    const grp = GROUPS.find(g => g.id === m.group)?.name || m.group;
+    const status = m.autoSynced ? 'Auto-Synced (DB)' : (hasConflict(m) ? 'Override Active' : 'Synced');
+    m.placements.forEach(pl => {
+      rows.push([
+        grp,
+        m.name,
+        pl.platform,
+        formatDisplayValue(m, m.values[pl.platform]),
+        pl.page,
+        status,
+        m.lastUpdated
+      ]);
+    });
+  });
+
+  const csvContent = rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'LB_Stats_Live_Export.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Exported live LB Stats CSV!', true);
+}
+
+// ---------------------------------------------------------
+// UI HELPERS & EVENT LISTENERS
+// ---------------------------------------------------------
+function toggleGroup(groupId) {
+  state.collapsedGroups[groupId] = !state.collapsedGroups[groupId];
+  renderGroups();
+}
+
+function navNotice(name) {
+  showToast('Prototype preview: "' + name + '" is outside LB Stats scope.');
+}
+
+let toastTimer = null;
+function showToast(msg, isSuccess = false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isSuccess ? ' success' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.classList.remove('show'); }, 2800);
+}
+
+// Event bindings
+document.getElementById('sidebarToggle').addEventListener('click', () => {
+  const sb = document.getElementById('sidebar');
+  const main = document.getElementById('mainArea');
+  if (window.innerWidth <= 960) {
+    sb.classList.toggle('mobile-open');
+  } else {
+    sb.classList.toggle('collapsed');
+    main.classList.toggle('expanded');
+  }
+});
+
+document.getElementById('searchInput').addEventListener('input', e => {
+  state.search = e.target.value;
+  renderGroups();
+});
+
+document.getElementById('statusFilter').addEventListener('change', e => {
+  state.statusFilter = e.target.value;
+  renderGroups();
+});
+
+document.querySelectorAll('#platformPills .filter-pill').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#platformPills .filter-pill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.platformFilter = btn.getAttribute('data-platform');
+    renderGroups();
+  });
+});
+
+document.getElementById('kpiConflictCard').addEventListener('click', () => {
+  state.activeTab = 'metrics';
+  switchTab('metrics');
+  state.statusFilter = state.statusFilter === 'conflict' ? 'all' : 'conflict';
+  document.getElementById('statusFilter').value = state.statusFilter;
+  renderGroups();
+  showToast(state.statusFilter === 'conflict' ? 'Showing metrics with active platform overrides / mismatches' : 'Showing all metrics');
+});
+
+document.getElementById('toggleAllGroupsBtn').addEventListener('click', () => {
+  state.allCollapsed = !state.allCollapsed;
+  GROUPS.forEach(g => { state.collapsedGroups[g.id] = state.allCollapsed; });
+  document.getElementById('toggleAllGroupsBtn').textContent = state.allCollapsed ? 'Expand All' : 'Collapse All';
+  renderGroups();
+});
+
+function switchTab(tabName) {
+  state.activeTab = tabName;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === tabName));
+  document.getElementById('tabMetricsView').style.display = tabName === 'metrics' ? 'block' : 'none';
+  document.getElementById('tabAuditView').style.display = tabName === 'audit' ? 'block' : 'none';
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+});
+
+document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
+document.getElementById('drawerBackdrop').addEventListener('click', closeDrawer);
+document.getElementById('openAddModalBtn').addEventListener('click', openAddModal);
+document.getElementById('closeAddModalBtn').addEventListener('click', closeAddModal);
+document.getElementById('cancelAddModalBtn').addEventListener('click', closeAddModal);
+document.getElementById('saveNewMetricBtn').addEventListener('click', saveNewMetric);
+document.getElementById('exportCsvBtn').addEventListener('click', exportAuditCsv);
+
+document.querySelectorAll('#newMetricPlatforms input').forEach(inp => {
+  inp.addEventListener('change', () => {
+    inp.parentElement.classList.toggle('checked', inp.checked);
+  });
+});
+
+// Initial Render
+updateKPIs();
+renderGroups();
+renderAuditLog();
+</script>
+</body>
+</html>
